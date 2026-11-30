@@ -19,7 +19,7 @@ const FALLBACK_STARTER: PlanLimits = {
   maxVendorsContractors: 25,
   invoiceMode:           'full',
   storageGb:             1,
-  monthlyPriceCents:     14900,
+  monthlyPriceCents:     14500,
 };
 
 const FALLBACK_PROFESSIONAL: PlanLimits = {
@@ -30,7 +30,7 @@ const FALLBACK_PROFESSIONAL: PlanLimits = {
   maxVendorsContractors: null,
   invoiceMode:           'full',
   storageGb:             10,
-  monthlyPriceCents:     49900,
+  monthlyPriceCents:     49000,
 };
 
 export async function getPlanLimits(planId: string): Promise<PlanLimits> {

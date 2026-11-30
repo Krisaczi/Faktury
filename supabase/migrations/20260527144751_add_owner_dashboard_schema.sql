@@ -75,8 +75,8 @@ CREATE POLICY "Authenticated users can read pricing tiers"
 INSERT INTO public.pricing_tiers (name, monthly_price_cents, annual_price_cents, limits)
 VALUES
   ('Starter',      4900,  49000, '{"invoices_per_month": 50,   "users": 2,  "storage_gb": 1}'::jsonb),
-  ('Professional', 14900, 149000, '{"invoices_per_month": 500,  "users": 10, "storage_gb": 10}'::jsonb),
-  ('Enterprise',   49900, 499000, '{"invoices_per_month": null, "users": null, "storage_gb": 100}'::jsonb)
+  ('Professional', 14500, 145000, '{"invoices_per_month": 500,  "users": 10, "storage_gb": 10}'::jsonb),
+  ('Enterprise',   49000, 490000, '{"invoices_per_month": null, "users": null, "storage_gb": 100}'::jsonb)
 ON CONFLICT (name) DO NOTHING;
 
 -- ─── 3. owner_audit_logs ──────────────────────────────────────────────────────

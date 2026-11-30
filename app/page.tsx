@@ -12,35 +12,36 @@ import { ContactModal } from '@/components/homepage/contact-modal';
 const features = [
   {
     icon: Building2,
-    title: 'Zarządzanie dostawcami',
-    desc: 'Monitoruj wszystkich swoich dostawców. Śledź relacje, status i ocenę ryzyka w jednym miejscu.',
+    title: 'Kontrahenci i weryfikacja danych',
+    desc: 'Automatycznie pobieraj dane firm z CEIDG, weryfikuj numery NIP oraz sprawdzaj rachunki bankowe na Białej Liście VAT.',
   },
   {
     icon: FileBarChart2,
-    title: 'Raporty ryzyka',
-    desc: 'Generuj kompleksowe oceny ryzyka z automatycznym scoringiem. Natychmiast zobacz poziom ryzyka krytycznego, wysokiego, średniego i niskiego.',
+    title: 'Analiza ryzyka faktur',
+    desc: 'Wykrywaj duplikaty, zmiany rachunków bankowych, nieprawidłowe dane kontrahentów i inne potencjalne zagrożenia przed realizacją płatności.',
   },
   {
     icon: Upload,
-    title: 'Wczytywanie dokumentów',
-    desc: 'Prześlij umowy z dostawcami, raporty SOC 2 i kwestionariusze. Nasz program automatycznie przetwarza i wyodrębnia sygnały ryzyka.',
+    title: 'Automatyczne przetwarzanie dokumentów',
+    desc: 'Przesyłaj faktury kosztowe, a BezpieczneFaktury automatycznie odczyta dane, rozpozna kontrahenta i przygotuje dokument do dalszej obsługi.',
   },
   {
     icon: TrendingUp,
-    title: 'Monitoring w czasie rzeczywistym',
-    desc: 'Ciągły monitoring z natychmiastowymi alertami w przypadku zmiany poziomu ryzyka dostawcy. Nigdy nie przegap krytycznego problemu.',
+    title: 'Finanse firmy w czasie rzeczywistym',
+    desc: 'Monitoruj przychody, koszty i rentowność firmy dzięki przejrzystym zestawieniom i analizom finansowym.',
   },
   {
     icon: Shield,
-    title: 'Przygotowany do audytu',
-    desc: 'Wbudowane narzędzia zgodne ze standardami SOC 2, ISO 27001 i NIST. Eksport raportów gotowych do audytu.',
+    title: 'Integracja z KSeF',
+    desc: 'Wystawiaj i wysyłaj faktury zgodne z KSeF, waliduj dokumenty przed wysyłką oraz monitoruj status przetwarzania bezpośrednio w aplikacji.',
   },
   {
     icon: CheckCircle,
-    title: 'Kontrola dostępu',
-    desc: 'Szczegółowa kontrola uprawnień dla zespołów. Administratorzy, recenzenci i przeglądający — każdy ma odpowiedni dostęp..',
+    title: 'Fakturowanie i kontrola płatności',
+    desc: 'Wystawiaj faktury sprzedażowe, zarządzaj terminami płatności, monitoruj należności i miej pełną kontrolę nad obiegiem dokumentów.',
   },
 ];
+
 
 
 const testimonials = [
@@ -67,7 +68,7 @@ const testimonials = [
 const plans = [
   {
     name: 'Starter',
-    price: 'PLN 149',
+    price: 'PLN 145',
     period: '/miesięcznie',
     desc: 'Idealny dla małych firm, które chcą wdrożyć VMD',
     features: ['10 faktur miesięcznie', 'Do 25 dostawców', '10 raportów miesięcznie', 'Wsparcie email'],
@@ -76,7 +77,7 @@ const plans = [
   },
   {
     name: 'Pro',
-    price: 'PLN 499',
+    price: 'PLN 490',
     period: '/miesięcznie',
     desc: 'Dla rozwijających się firm o zaawansowanych potrzebach.',
     features: ['Nielimitowane wystawianie faktur', 'Nielimitowana liczba dostawców', 'Nielimitowane raporty', 'Priorytetowe wsparcie'],
@@ -141,11 +142,11 @@ export default function LandingPage() {
         </div>
         <div className="max-w-4xl mx-auto text-center">
           <h1 className="text-5xl sm:text-6xl font-bold tracking-tight leading-tight">
-           Automatycznie identyfikuj, analizuj i monitoruj faktury{' '}
-            <span className="text-blue-600 dark:text-blue-400"> w czasie rzeczywistym</span>
+           Wystawiaj faktury, kontroluj koszty{' '}
+            <span className="text-blue-600 dark:text-blue-400"> i rozwijaj firmę</span>
           </h1>
           <p className="mt-6 text-xl text-slate-500 dark:text-slate-400 leading-relaxed max-w-2xl mx-auto">
-            Przyspiesz procesy, eliminuj błędy i odzyskaj pełną przejrzystość finansową. Nasze narzędzie automatycznie zbiera, analizuje i porządkuje faktury, dzięki czemu podejmujesz lepsze decyzje i oszczędzasz czas każdego dnia.
+            Platforma automatycznie przetwarza dokumenty, wykrywa ryzyka, wspiera KSeF i zapewnia pełny obraz finansów Twojego biznesu.
           </p>
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link href="/signup">

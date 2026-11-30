@@ -39,13 +39,13 @@ export function canSendToKsef(role: string | null | undefined, packageType: stri
 }
 
 /**
- * Customer management: only accountants on the Professional plan (and owners)
- * can access the dedicated /customers page and perform CRUD on customers.
+ * Customer management: owners and accountants on Starter or Professional.
+ * Starter is limited by the monthly invoice count, not by customer access.
  */
 export function canManageCustomers(role: string | null | undefined, packageType: string | null | undefined): boolean {
   if (role === 'owner') return true;
   if (role !== 'accountant') return false;
-  return packageType === 'professional';
+  return packageType === 'professional' || packageType === 'starter';
 }
 
 /**

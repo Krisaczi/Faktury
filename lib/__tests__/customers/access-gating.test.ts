@@ -4,7 +4,7 @@
  * Rules:
  *   - Owner: always allowed regardless of plan
  *   - Accountant on Professional: allowed
- *   - Accountant on Starter: blocked
+ *   - Accountant on Starter: allowed
  *   - Unknown/null role: blocked
  *
  * Run:
@@ -35,8 +35,8 @@ describe('canManageCustomers', () => {
     assert.equal(canManageCustomers('accountant', 'professional'), true);
   });
 
-  it('blocks accountant on starter plan', () => {
-    assert.equal(canManageCustomers('accountant', 'starter'), false);
+  it('allows accountant on starter plan', () => {
+    assert.equal(canManageCustomers('accountant', 'starter'), true);
   });
 
   it('blocks accountant when packageType is null', () => {

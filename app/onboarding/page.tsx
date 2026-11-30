@@ -52,7 +52,7 @@ const PRODUCTS: {
   {
     type:     'starter',
     name:     'Starter',
-    price:    '149,00',
+    price:    '145,00',
     icon:     Zap,
     color:    'blue',
     features: ['10 faktur miesięcznie', '25 dostawców', '10 raportów / miesiąc', 'Import faktur XML', 'Analiza ryzyka'],
@@ -60,7 +60,7 @@ const PRODUCTS: {
   {
     type:     'professional',
     name:     'Professional',
-    price:    '499,00',
+    price:    '490,00',
     icon:     Star,
     color:    'amber',
     features: ['Nieograniczona liczba faktur', 'Dowolna liczba dostawców', 'Nieograniczone raporty', 'Import faktur XML', 'Analiza ryzyka', ],
