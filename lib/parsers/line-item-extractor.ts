@@ -2,7 +2,15 @@ import type { BBox, ParsedItemResult } from '@/types/invoice-item';
 import type { PdfTextResult, PdfTextPage, PdfTextItem } from './pdf-text-parser';
 
 const VAT_RATE_PATTERN = /(?:^|\s)(23|8|5|0|zw|np|oo)(?:\s|%|$)/i;
-const NUMBER_PATTERN = /-?\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})?|-?\d+(?:[.,]\d{1,2})?/g;
+// The (?!) lookahead prevents the 3-digit alternative from matching a partial
+// prefix of a longer number ("1500" must not become "150" + "0").
+const NUMBER_PATTERN = /-?\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})?(?!\d)|-?\d+(?:[.,]\d{1,2})?/g;
+// Leading table row ordinal: "1.", "12)", "lp. 3", "poz. 7"
+const ROW_NUMBER_PREFIX = /^(?:lp\.?\s*|l\.p\.?\s*|poz\.?\s*)?\d{1,4}[.)]\s+/i;
+
+function stripRowNumber(description: string): string {
+  return description.replace(ROW_NUMBER_PREFIX, '').trim();
+}
 
 function parseNumber(s: string): number {
   return parseFloat(s.replace(/\s/g, '').replace(/\./g, '').replace(',', '.'));
@@ -172,6 +180,7 @@ function tryParseLineItem(line: RawLine): ParsedItemResult | null {
     grossAmount = parseAmount(numbers[numbers.length - 1]);
   }
 
+  description = stripRowNumber(description);
   if (!description || description.length < 2) return null;
   if (description.match(/^\d/)) return null;
 

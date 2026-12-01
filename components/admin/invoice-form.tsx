@@ -304,27 +304,27 @@ export function InvoiceForm({ mode, invoiceId, defaultValues, defaultNumberingMo
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30">
             {watchedDocType === 'ADVANCE' && (
               <Field label="Kwota zaliczki (brutto)" required error={errors.advance_amount?.message}>
-                <Input {...register('advance_amount')} type="number" min="0" step="0.01" placeholder="0.00" className="text-right" />
+                <Input {...register('advance_amount')} type="number" min="0" placeholder="0.00" className="text-right" />
               </Field>
             )}
             {(watchedDocType === 'ADVANCE' || watchedDocType === 'SETTLEMENT') && (
               <Field label="Wartość zamówienia (brutto)" error={errors.order_total_gross?.message}>
-                <Input {...register('order_total_gross')} type="number" min="0" step="0.01" placeholder="0.00" className="text-right" />
+                <Input {...register('order_total_gross')} type="number" min="0" placeholder="0.00" className="text-right" />
               </Field>
             )}
             {watchedDocType === 'ADVANCE' && (
               <Field label="Pozostała kwota do zapłaty" error={errors.remaining_amount?.message}>
-                <Input {...register('remaining_amount')} type="number" min="0" step="0.01" placeholder="0.00" className="text-right" />
+                <Input {...register('remaining_amount')} type="number" min="0" placeholder="0.00" className="text-right" />
               </Field>
             )}
             {watchedDocType === 'SETTLEMENT' && (
               <Field label="Suma zaliczek (brutto)" required error={errors.total_advances_amount?.message}>
-                <Input {...register('total_advances_amount')} type="number" min="0" step="0.01" placeholder="0.00" className="text-right" />
+                <Input {...register('total_advances_amount')} type="number" min="0"  placeholder="0.00" className="text-right" />
               </Field>
             )}
             {watchedDocType === 'SETTLEMENT' && (
               <Field label="Kwota do zapłaty" required error={errors.amount_due?.message}>
-                <Input {...register('amount_due')} type="number" min="0" step="0.01" placeholder="0.00" className="text-right" />
+                <Input {...register('amount_due')} type="number" min="0" placeholder="0.00" className="text-right" />
               </Field>
             )}
           </div>
@@ -698,7 +698,7 @@ export function InvoiceForm({ mode, invoiceId, defaultValues, defaultNumberingMo
                         {...register(`items.${i}.quantity`)}
                         type="number"
                         min={qtyMin}
-                        step="0.01"
+                        
                         placeholder="1"
                         className={cn('h-8 text-sm text-right', errors.items?.[i]?.quantity && 'border-red-400')}
                       />
@@ -708,7 +708,7 @@ export function InvoiceForm({ mode, invoiceId, defaultValues, defaultNumberingMo
                         {...register(`items.${i}.unit_price_net`)}
                         type="number"
                         min={priceMin}
-                        step="0.01"
+                        
                         placeholder="0.00"
                         className={cn('h-8 text-sm text-right', errors.items?.[i]?.unit_price_net && 'border-red-400')}
                       />
@@ -733,8 +733,6 @@ export function InvoiceForm({ mode, invoiceId, defaultValues, defaultNumberingMo
                         {...register(`items.${i}.discount_pct`)}
                         type="number"
                         min="0"
-                        max="99.99"
-                        step="0.01"
                         placeholder="0"
                         className="h-8 text-sm text-right"
                       />

@@ -3,12 +3,13 @@ import Link from 'next/link';
 import { Plus, ChartBar as BarChart2 } from 'lucide-react';
 import { getSupabaseServerClient } from '@/lib/supabase/server';
 import { AdminInvoiceTable } from '@/components/admin/admin-invoice-table';
+import { InvoiceUsageBanner } from '@/components/admin/invoice-usage-banner';
 import { PageHeader, Stack } from '@/components/ui/layout-primitives';
 import { SkeletonList } from '@/components/ui/skeleton-loaders';
 import type { IssuedInvoiceRow } from '@/types/issued-invoice';
 import { canWriteInvoice, type AppRole } from '@/lib/permissions';
 
-export const metadata = { title: 'Admin — Faktury wystawione' };
+export const metadata = { title: 'Faktury wystawione' };
 
 // Re-export type for the client component
 export type AdminInvoiceListItem = Pick<
@@ -128,6 +129,7 @@ export default async function AdminInvoicesPage({
           </Link>
         )}
       </PageHeader>
+      {packageType === 'starter' && <InvoiceUsageBanner />}
       <Suspense fallback={<SkeletonList rows={10} hasIcon />}>
         <AdminInvoiceTable
           rows={rows}

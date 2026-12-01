@@ -371,7 +371,7 @@ export function InvoiceLineItemsSection({
               <Input
                 id="edit-qty"
                 type="number"
-                step="0.001"
+               
                 value={editForm.quantity}
                 onChange={(e) => setEditForm({ ...editForm, quantity: e.target.value })}
                 className="mt-1"
@@ -391,7 +391,7 @@ export function InvoiceLineItemsSection({
               <Input
                 id="edit-price"
                 type="number"
-                step="0.01"
+                
                 value={editForm.unit_price}
                 onChange={(e) => setEditForm({ ...editForm, unit_price: e.target.value })}
                 className="mt-1"
@@ -402,7 +402,7 @@ export function InvoiceLineItemsSection({
               <Input
                 id="edit-net"
                 type="number"
-                step="0.01"
+              
                 value={editForm.net_amount}
                 onChange={(e) => setEditForm({ ...editForm, net_amount: e.target.value })}
                 className="mt-1"
@@ -429,7 +429,7 @@ export function InvoiceLineItemsSection({
               <Input
                 id="edit-vat-amt"
                 type="number"
-                step="0.01"
+                
                 value={editForm.vat_amount}
                 onChange={(e) => setEditForm({ ...editForm, vat_amount: e.target.value })}
                 className="mt-1"
@@ -440,7 +440,7 @@ export function InvoiceLineItemsSection({
               <Input
                 id="edit-gross"
                 type="number"
-                step="0.01"
+                
                 value={editForm.gross_amount}
                 onChange={(e) => setEditForm({ ...editForm, gross_amount: e.target.value })}
                 className="mt-1"

@@ -431,7 +431,7 @@ export function InvoiceChargesSection({
               <Input
                 id="edit-charge-amount"
                 type="number"
-                step="0.01"
+              
                 value={editForm.amount}
                 onChange={(e) => setEditForm({ ...editForm, amount: e.target.value })}
                 className="mt-1"
@@ -473,7 +473,7 @@ export function InvoiceChargesSection({
               <Input
                 id="add-charge-amount"
                 type="number"
-                step="0.01"
+               
                 value={addForm.amount}
                 onChange={(e) => setAddForm({ ...addForm, amount: e.target.value })}
                 className="mt-1"
