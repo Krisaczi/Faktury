@@ -11,16 +11,11 @@ import {
   RefreshCw,
   ZoomIn,
   ZoomOut,
-  FileText,
-  Package,
-  ListChecks,
   AlertTriangle,
 } from 'lucide-react';
-import { InvoiceLineItemsSection } from '@/components/invoice/invoice-line-items-section';
-import { InvoiceChargesSection } from '@/components/invoice/invoice-charges-section';
 import type { BBox } from '@/types/invoice-item';
 
-type TabId = 'pdf' | 'items' | 'charges';
+type TabId = 'pdf';
 
 interface InvoicePdfPreviewCardProps {
   invoiceId: string;
@@ -87,8 +82,6 @@ export function InvoicePdfPreviewCard({
 
   const tabs: { id: TabId; label: string; icon: typeof Eye }[] = [
     { id: 'pdf', label: 'Podgląd PDF', icon: Eye },
-    { id: 'items', label: 'Pozycje faktury', icon: Package },
-    { id: 'charges', label: 'Rozliczenie', icon: ListChecks },
   ];
 
   return (
@@ -238,27 +231,6 @@ export function InvoicePdfPreviewCard({
           </div>
         )}
 
-        {/* Invoice items tab */}
-        {activeTab === 'items' && (
-          <div className="p-4">
-            <InvoiceLineItemsSection
-              invoiceId={invoiceId}
-              userRole={userRole}
-              onHoverItem={onHoverItem}
-            />
-          </div>
-        )}
-
-        {/* Charges tab */}
-        {activeTab === 'charges' && (
-          <div className="p-4">
-            <InvoiceChargesSection
-              invoiceId={invoiceId}
-              userRole={userRole}
-              onHoverCharge={onHoverCharge}
-            />
-          </div>
-        )}
       </CardContent>
     </Card>
   );
