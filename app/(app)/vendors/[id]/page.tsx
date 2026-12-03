@@ -4,7 +4,7 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
-import { ArrowLeft, Building2, TriangleAlert as AlertTriangle, CircleCheck as CheckCircle, ChevronDown, ChevronRight, ChevronUp, ChevronsUpDown, Download, CreditCard as Edit, ExternalLink, FileText, GitMerge, Info, Mail, Phone, RefreshCw, Search, Shield, TrendingUp, X, Check } from 'lucide-react';
+import { ArrowLeft, Building2, TriangleAlert as AlertTriangle, CircleCheck as CheckCircle, ChevronDown, ChevronRight, ChevronUp, ChevronsUpDown, Download, CreditCard as Edit, ExternalLink, FileText, GitMerge, Info, Mail, Phone, RefreshCw, Search, Shield, ShieldCheck, TrendingUp, X, Check } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -68,6 +68,7 @@ import { CeidgBlockingWarning, CeidgLookupStatus } from '@/components/ceidg/ceid
 import {
   isCeidgStatusBlocking,
   mapCeidgToFormValues,
+  CEIDG_STATUS_LABEL,
   type CeidgStatus,
 } from '@/lib/ceidg/ceidg-company';
 
@@ -99,6 +100,13 @@ function RiskBadge({ level }: { level: string | null | undefined }) {
   };
   return <Badge variant="outline" className={cn('capitalize font-semibold text-xs', s[level] ?? '')}>{level}</Badge>;
 }
+
+const CEIDG_BADGE: Record<CeidgStatus, string> = {
+  active:    'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800',
+  suspended: 'bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800',
+  deleted:   'bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800',
+  inactive:  'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-800',
+};
 
 function VendorStatusBadge({ status }: { status: VendorFull['status'] }) {
   const s: Record<string, string> = {
@@ -471,6 +479,19 @@ export default function VendorProfilePage() {
   const { data: invoicesData, isLoading: invoicesLoading } = useVendorInvoices(vendorId ?? null, invoiceFilters);
   const { data: trendData, isLoading: trendLoading } = useVendorTrend(vendorId ?? null, undefined, undefined, granularity);
   const { exportCsv } = useExportVendorCsv(vendorId ?? null);
+  const ceidg = useCeidgLookup();
+  const appliedCeidgRef = useRef<string | null>(null);
+
+  // Persist the CEIDG status after a successful verification (guard: run once per check).
+  useEffect(() => {
+    if (ceidg.state.phase !== 'found') return;
+    const { company, checkedAt } = ceidg.state;
+    if (appliedCeidgRef.current === checkedAt) return;
+    appliedCeidgRef.current = checkedAt;
+    updateVendorProfile({ ceidg_status: company.status, ceidg_checked_at: checkedAt })
+      .then(() => showToast('CEIDG status verified', 'success'))
+      .catch(() => showToast('Could not save the CEIDG status', 'error'));
+  }, [ceidg.state, updateVendorProfile]);
 
   const [exporting, setExporting] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -739,6 +760,48 @@ export default function VendorProfilePage() {
                           </span>
                         </div>
                       ))}
+
+                      {/* CEIDG status + verification */}
+                      <div className="py-2.5">
+                        <div className="flex items-center justify-between gap-4">
+                          <span className="text-sm text-slate-500 dark:text-slate-400 flex-shrink-0 w-28">CEIDG Status</span>
+                          <div className="flex items-center gap-2">
+                            {vendor.ceidg_status ? (
+                              <Badge variant="outline" className={cn('text-xs capitalize', CEIDG_BADGE[vendor.ceidg_status])}>
+                                {CEIDG_STATUS_LABEL[vendor.ceidg_status]}
+                              </Badge>
+                            ) : (
+                              <span className="text-slate-400 text-sm">—</span>
+                            )}
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-7 gap-1.5 text-xs"
+                              disabled={!vendor.nip || ceidg.state.phase === 'loading'}
+                              onClick={() => vendor.nip && void ceidg.lookup(vendor.nip)}
+                            >
+                              {ceidg.state.phase === 'loading'
+                                ? <RefreshCw className="w-3 h-3 animate-spin" />
+                                : <ShieldCheck className="w-3 h-3" />}
+                              Verify
+                            </Button>
+                          </div>
+                        </div>
+                        <div className="mt-1 text-right text-xs">
+                          {!vendor.nip ? (
+                            <p className="text-slate-400">Add a NIP to verify the status in CEIDG.</p>
+                          ) : (
+                            <>
+                              {vendor.ceidg_checked_at && (
+                                <p className="text-slate-400">Last checked: {fmt(vendor.ceidg_checked_at)}</p>
+                              )}
+                              {ceidg.state.phase === 'error' && (
+                                <p className="text-red-600 dark:text-red-400" role="alert">{ceidg.state.message}</p>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      </div>
                     </CardContent>
                   </Card>
 

@@ -222,7 +222,7 @@ export default function VendorsPage() {
                     <p>{formError}</p>
                     {limitReached && (
                       <Button asChild size="sm" className="mt-2 bg-blue-600 hover:bg-blue-700 text-white">
-                        <Link href="/pricing">
+                        <Link href="/settings">
                           Zobacz plan Professional
                           <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
                         </Link>
