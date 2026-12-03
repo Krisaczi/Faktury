@@ -16,16 +16,16 @@ export interface HomepageStats {
 }
 
 function formatCompanies(n: number): string {
-  if (n >= 1000) return `${Math.floor(n / 1000)}k+`;
-  if (n >= 100)  return `${Math.floor(n / 100) * 100}+`;
-  if (n >= 10)   return `${Math.floor(n / 10) * 10}+`;
-  return `${n}+`;
+  if (n >= 1000) return `${Math.floor(n / 1000)}k`;
+  if (n >= 100)  return `${Math.floor(n / 100) * 100}`;
+  if (n >= 10)   return `${Math.floor(n / 10) * 10}`;
+  return `${n}`;
 }
 
 function formatVendors(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(n % 1_000_000 === 0 ? 0 : 1)}M+`;
-  if (n >= 1_000)     return `${Math.floor(n / 1_000)}k+`;
-  return `${n}+`;
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(n % 1_000_000 === 0 ? 0 : 1)}M`;
+  if (n >= 1_000)     return `${Math.floor(n / 1_000)}k`;
+  return `${n}`;
 }
 
 export function formatPolishShortNumber(n: number): string {
