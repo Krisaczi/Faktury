@@ -560,7 +560,12 @@ export default function VendorProfilePage() {
       if (body?.status === 'VALID') {
         showToast('Bank account verified on VAT White List', 'success');
       } else {
-        showToast(body?.message ?? 'Bank account not verified on VAT White List', 'error');
+        // Surface the MF message (e.g. "Bank account not assigned to this
+        // vendor on VAT White List") inline in the tile instead of a toast.
+        setWhiteListErrors((prev) => ({
+          ...prev,
+          [accountId]: body?.message ?? 'Bank account not verified on VAT White List',
+        }));
       }
     } catch (e: unknown) {
       setWhiteListErrors((prev) => ({
