@@ -54,6 +54,8 @@ import { SkeletonList } from '@/components/ui/skeleton-loaders';
 import { InlineLoader } from '@/components/ui/skeleton-loaders';
 import { PageHeader, Stack, Grid, HStack } from '@/components/ui/layout-primitives';
 import { useCeidgLookup } from '@/hooks/use-ceidg-lookup';
+import { useUserPackage } from '@/hooks/use-user-package';
+import { VendorUsageBanner } from '@/components/vendors/vendor-usage-banner';
 import { CeidgBlockingWarning, CeidgLookupStatus } from '@/components/ceidg/ceidg-lookup-status';
 import {
   formatCeidgStreetLine,
@@ -95,6 +97,7 @@ const defaultForm: VendorForm = {
 
 export default function VendorsPage() {
   const { vendors, isLoading, error, addVendor, deleteVendor, refresh } = useVendors();
+  const { packageType } = useUserPackage();
   const [search,     setSearch]     = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [form,       setForm]       = useState<VendorForm>(defaultForm);
@@ -358,6 +361,9 @@ export default function VendorsPage() {
           </DialogContent>
         </Dialog>
       </PageHeader>
+
+      {/* Vendor plan-limit counter (Starter only) */}
+      {packageType === 'starter' && <VendorUsageBanner />}
 
       {/* Error banner */}
       {error && !isLoading && (
