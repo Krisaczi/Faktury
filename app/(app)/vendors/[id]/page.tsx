@@ -71,6 +71,7 @@ import {
   CEIDG_STATUS_LABEL,
   type CeidgStatus,
 } from '@/lib/ceidg/ceidg-company';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 function fmt(date: string | null | undefined) {
@@ -451,7 +452,7 @@ export default function VendorProfilePage() {
   const { id: vendorId } = useParams<{ id: string }>();
   const router = useRouter();
 
-  const { data, error, isLoading, updateVendorProfile, mergeVendor, addBankAccount, removeBankAccount } = useVendor(vendorId ?? null);
+  const { data, error, isLoading, mutate, updateVendorProfile, mergeVendor, addBankAccount, removeBankAccount } = useVendor(vendorId ?? null);
 
   // Invoice filters
   const [invoiceFilters, setInvoiceFilters] = useState<VendorInvoiceFilters>({
@@ -493,6 +494,8 @@ export default function VendorProfilePage() {
       .catch(() => showToast('Could not save the CEIDG status', 'error'));
   }, [ceidg.state, updateVendorProfile]);
 
+  const [verifyingAccountId, setVerifyingAccountId] = useState<string | null>(null);
+  const [whiteListErrors, setWhiteListErrors] = useState<Record<string, string>>({});
   const [exporting, setExporting] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
@@ -531,6 +534,42 @@ export default function VendorProfilePage() {
   async function handleRemoveBankAccount(accountId: string) {
     await removeBankAccount(accountId);
     showToast('Bank account removed', 'success');
+  }
+
+  async function handleVerifyBankAccount(accountId: string) {
+    if (!vendorId) return;
+    setWhiteListErrors((prev) => ({ ...prev, [accountId]: '' }));
+    setVerifyingAccountId(accountId);
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      const res = await fetch(`/api/vendors/${vendorId}/white-list-check`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ accountId }),
+      });
+      const body = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(body?.error ?? 'White List verification failed');
+      }
+      await mutate();
+      if (body?.status === 'VALID') {
+        showToast('Bank account verified on VAT White List', 'success');
+      } else {
+        showToast(body?.message ?? 'Bank account not verified on VAT White List', 'error');
+      }
+    } catch (e: unknown) {
+      setWhiteListErrors((prev) => ({
+        ...prev,
+        [accountId]: e instanceof Error ? e.message : 'White List verification failed',
+      }));
+    } finally {
+      setVerifyingAccountId(null);
+    }
   }
 
   function handleSort(field: string) {
@@ -830,9 +869,45 @@ export default function VendorProfilePage() {
                               <div className="font-mono text-xs text-slate-600 dark:text-slate-400 break-all">
                                 {formatIBAN(acc.bank_account_number) ?? <span className="text-slate-400">—</span>}
                               </div>
-                              <div className="text-xs text-slate-400">
-                                Added {fmt(acc.created_at)}
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="text-xs text-slate-400">
+                                  Added {fmt(acc.created_at)}
+                                </div>
+                                {acc.verified_on_white_list ? (
+                                  <Badge variant="outline" className="text-[10px] bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800 gap-1">
+                                    <ShieldCheck className="w-3 h-3" />
+                                    White List verified
+                                  </Badge>
+                                ) : (
+                                  <Badge variant="outline" className="text-[10px] text-slate-500 border-slate-200 dark:border-slate-700 gap-1">
+                                    Not verified
+                                  </Badge>
+                                )}
                               </div>
+                              <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+                                <span className="text-xs text-slate-400">
+                                  {acc.verified_on_white_list && acc.verification_date
+                                    ? `Checked ${fmt(acc.verification_date)}`
+                                    : 'Verify against the VAT White List (biała lista)'}
+                                </span>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="h-7 gap-1.5 text-xs"
+                                  disabled={!vendor.nip || verifyingAccountId === acc.id}
+                                  onClick={() => void handleVerifyBankAccount(acc.id)}
+                                >
+                                  {verifyingAccountId === acc.id
+                                    ? <RefreshCw className="w-3 h-3 animate-spin" />
+                                    : <ShieldCheck className="w-3 h-3" />}
+                                  Verify
+                                </Button>
+                              </div>
+                              {!vendor.nip ? (
+                                <p className="text-xs text-slate-400">Add a NIP to verify this account on the White List.</p>
+                              ) : whiteListErrors[acc.id] ? (
+                                <p className="text-xs text-red-600 dark:text-red-400" role="alert">{whiteListErrors[acc.id]}</p>
+                              ) : null}
                             </div>
                           ))}
                         </div>

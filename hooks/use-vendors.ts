@@ -22,6 +22,8 @@ export interface VendorBankAccount {
   bank_name: string | null;
   source: string;
   created_at: string;
+  verified_on_white_list: boolean | null;
+  verification_date: string | null;
 }
 
 export interface VendorStats {
