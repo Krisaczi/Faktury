@@ -115,7 +115,7 @@ async function getSellerDefaults(buyerCompanyId?: string) {
     },
     role:          (userRecord.role ?? 'accountant') as AppRole,
     productType:   company.product_type ?? null,
-    invoiceNumberingMode: (company.invoice_numbering_mode ?? 'auto') as 'auto' | 'manual',
+    invoiceNumberingMode: (company.invoice_numbering_mode ?? 'manual') as 'auto' | 'manual',
     buyerDefaults,
     initialCustomer,
   };

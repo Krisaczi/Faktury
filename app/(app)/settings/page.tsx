@@ -503,7 +503,7 @@ function BillingCard({ role }: { role: string }) {
                   </div>
                   <div className="flex-1">
                     <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                      Ulepsz swój pakiet to Pro
+                      Ulepsz swój pakiet do Professional
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Zyskaj dostęp dla maksymalnie 3 użytkowników, nielimitowaną liczbę dostawców i raportów oraz pełną obsługę fakturowania z KSeF.
@@ -516,7 +516,7 @@ function BillingCard({ role }: { role: string }) {
                   <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 p-3 space-y-2">
                     <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">Starter</p>
                     <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
-                      <li className="flex items-start gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />1 użytkownik</li>
+                     
                       <li className="flex items-start gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />25 dostawców</li>
                       <li className="flex items-start gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />10 raportów miesięcznie</li>
                       <li className="flex items-start gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />Fakturowanie KSeF (10 faktur/mies.)</li>
@@ -525,9 +525,9 @@ function BillingCard({ role }: { role: string }) {
                   <div className="rounded-lg border border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/20 p-3 space-y-2">
                     <p className="text-xs font-semibold text-blue-700 dark:text-blue-400">Profesjonalny</p>
                     <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
-                      <li className="flex items-start gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />Maks 3 users</li>
+                      <li className="flex items-start gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />490 zł miesięcznie</li>
                       <li className="flex items-start gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />Nielimitowana liczba dostawców i generowanych raportów</li>
-                      <li className="flex items-start gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />Możliwość wystawiania faktur w KSeF</li>
+                      <li className="flex items-start gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />Wystawiaj faktury bez limitu</li>
                       <li className="flex items-start gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />Priorytetowe wsparcie</li>
                     </ul>
                   </div>
@@ -540,8 +540,8 @@ function BillingCard({ role }: { role: string }) {
                   disabled={upgrading}
                 >
                   {upgrading
-                    ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Upgrading…</>
-                    : <><ArrowUpCircle className="w-4 h-4" />Upgrade to Professional</>}
+                    ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Zmiana pakietu w trakcie realizacji…</>
+                    : <><ArrowUpCircle className="w-4 h-4" />Ulepsz do pakietu Professional</>}
                 </Button>
               </div>
             )}
@@ -819,7 +819,7 @@ function OwnerBypassAuditCard() {
 // ─── Numbering Mode Card ──────────────────────────────────────────────────────
 function NumberingModeCard() {
   const { data, isLoading, updateNumberingMode } = useCompanySettings();
-  const mode = data?.company?.invoice_numbering_mode ?? 'auto';
+  const mode = data?.company?.invoice_numbering_mode ?? 'manual';
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
