@@ -19,13 +19,14 @@ interface InvoiceRow {
   total_amount: number | null;
   amount: number | null;
   seller_nip: string | null;
+  buyer_nip: string | null;
   seller_name: string | null;
   bank_account: string | null;
   vendor_id: string | null;
 }
 
 const INVOICE_COLUMNS =
-  'id, created_at, invoice_number, invoice_date, total_amount, amount, seller_nip, seller_name, bank_account, vendor_id';
+  'id, created_at, invoice_number, invoice_date, total_amount, amount, seller_nip, buyer_nip, seller_name, bank_account, vendor_id';
 
 function toRiskInvoice(row: InvoiceRow): RiskInvoice {
   return {
@@ -35,6 +36,7 @@ function toRiskInvoice(row: InvoiceRow): RiskInvoice {
     invoiceDate: row.invoice_date,
     totalAmount: row.total_amount ?? row.amount,
     sellerNip: row.seller_nip,
+    buyerNip: row.buyer_nip,
     sellerName: row.seller_name,
     bankAccount: row.bank_account,
   };
@@ -111,8 +113,15 @@ export async function runInvoiceRiskEngine(
     history = (rows as InvoiceRow[] ?? []).map(toRiskInvoice);
   }
 
+  const { data: companyRow, error: companyError } = await supabase
+    .from('companies')
+    .select('nip')
+    .eq('id', companyId)
+    .maybeSingle();
+  if (companyError) throw new Error(`Risk engine could not load company: ${companyError.message}`);
+
   const { approvedAccounts, vendorName } = await loadVendorBankContext(supabase, invoiceRow.vendor_id);
-  const { findings, nipValid } = evaluateInvoiceRisk(current, history, approvedAccounts);
+  const { findings, nipValid } = evaluateInvoiceRisk(current, history, approvedAccounts, companyRow?.nip ?? null);
 
   const bankFinding = findings.find((f) => f.ruleCode === 'supplier_bank_account_changed');
   if (bankFinding && current.bankAccount) {
@@ -183,7 +192,9 @@ export async function runInvoiceRiskEngine(
   const hasRule = (code: string) => findings.some((f) => f.ruleCode === code);
   console.info('InvoiceRiskEngine Start', {
     invoiceId,
+    'Company NIP': companyRow?.nip ?? null,
     'Parsed NIP': current.sellerNip ?? null,
+    'Parsed Buyer NIP': current.buyerNip ?? null,
     'Parsed Invoice Number': current.invoiceNumber ?? null,
     'Parsed Date': current.invoiceDate ?? null,
     'Parsed Amount': current.totalAmount ?? null,

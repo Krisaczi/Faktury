@@ -7,6 +7,7 @@ export interface RiskInvoice {
   invoiceDate: string | null;
   totalAmount: number | null;
   sellerNip: string | null;
+  buyerNip: string | null;
   sellerName: string | null;
   bankAccount: string | null;
 }
@@ -74,6 +75,40 @@ function checkInvalidNip(nip: string): RiskFinding[] {
     message: `Numer NIP dostawcy „${nip}” jest nieprawidłowy. Numer NIP musi składać się z dokładnie 10 cyfr i zawierać poprawną sumę kontrolną.`,
     details: { nip, length: nip.length },
   }];
+}
+
+function checkAddressedToCompany(current: RiskInvoice, ownNip: string): RiskFinding[] {
+  const own = normalizeNip(ownNip);
+  if (!own) return [];
+
+  const seller = normalizeNip(current.sellerNip);
+  const buyer = normalizeNip(current.buyerNip);
+
+  // Sales invoice issued by the user's own company — not a cost invoice.
+  if (seller === own) {
+    return [{
+      ruleCode: 'invoice_issued_by_own_company',
+      ruleName: 'Faktura wystawiona przez własną firmę',
+      severity: 'critical',
+      score: 100,
+      message: 'Numer NIP sprzedawcy na tej fakturze odpowiada NIP Twojej firmy. To faktura sprzedażowa wystawiona przez Twoją firmę, a nie faktura kosztowa od dostawcy.',
+      details: { companyNip: own, sellerNip: current.sellerNip, buyerNip: current.buyerNip },
+    }];
+  }
+
+  // Invoice addressed to a different buyer than the logged-in company.
+  if (buyer && buyer !== own) {
+    return [{
+      ruleCode: 'invoice_not_addressed_to_company',
+      ruleName: 'Faktura wystawiona dla innej firmy',
+      severity: 'critical',
+      score: 100,
+      message: 'Ta faktura została wystawiona dla innej firmy — numer NIP nabywcy na fakturze nie odpowiada NIP Twojej firmy. Nie jest to Twój koszt i nie powinna być księgowana.',
+      details: { companyNip: own, buyerNip: current.buyerNip, sellerNip: current.sellerNip },
+    }];
+  }
+
+  return [];
 }
 
 function checkDuplicate(current: RiskInvoice, nip: string, history: RiskInvoice[]): RiskFinding[] {
@@ -184,6 +219,7 @@ export function evaluateInvoiceRisk(
   current: RiskInvoice,
   history: RiskInvoice[],
   approvedBankAccounts: string[],
+  ownCompanyNip?: string | null,
 ): RiskCheckResults {
   const nip = normalizeNip(current.sellerNip);
   const nipValid = nip !== '' && isValidNip(nip);
@@ -200,6 +236,7 @@ export function evaluateInvoiceRisk(
     nip,
     nipValid,
     findings: [
+      ...checkAddressedToCompany(current, ownCompanyNip ?? ''),
       ...nipFindings,
       ...historyFindings,
       ...checkBankAccountChange(current, approvedBankAccounts),

@@ -19,6 +19,7 @@ function invoice(overrides: Partial<RiskInvoice> = {}): RiskInvoice {
     invoiceDate: '2026-10-28',
     totalAmount: 50,
     sellerNip: NIP,
+    buyerNip: null,
     sellerName: 'KrisAczi',
     bankAccount: IBAN_A,
     ...overrides,
@@ -141,6 +142,51 @@ describe('supplier master data rule', () => {
     const earlier = invoice({ id: 'old', sellerName: 'KrisAczi', bankAccount: IBAN_A, createdAt: '2026-10-01T10:00:00Z' });
     const result = evaluateInvoiceRisk(invoice({ sellerName: '  krisaczi ', bankAccount: IBAN_A }), [earlier], [IBAN_A]);
     assert.equal(ruleCodes(result).includes('supplier_master_data_changed'), false);
+  });
+});
+
+describe('invoice addressed-to-company rule', () => {
+  const OWN_NIP = '7010477687';
+
+  it('flags an invoice whose seller NIP matches the own company NIP', () => {
+    const result = evaluateInvoiceRisk(invoice({ sellerNip: OWN_NIP, buyerNip: '5213256335' }), [], [], OWN_NIP);
+    const finding = result.findings.find((f) => f.ruleCode === 'invoice_issued_by_own_company');
+    assert.ok(finding);
+    assert.equal(finding.severity, 'critical');
+  });
+
+  it('flags an invoice addressed to a different buyer NIP', () => {
+    const result = evaluateInvoiceRisk(invoice({ sellerNip: NIP, buyerNip: '1234563218' }), [], [], OWN_NIP);
+    const finding = result.findings.find((f) => f.ruleCode === 'invoice_not_addressed_to_company');
+    assert.ok(finding);
+    assert.equal(finding.severity, 'critical');
+  });
+
+  it('does not flag an invoice addressed to the own company', () => {
+    const result = evaluateInvoiceRisk(invoice({ sellerNip: NIP, buyerNip: OWN_NIP }), [], [], OWN_NIP);
+    assert.equal(ruleCodes(result).includes('invoice_not_addressed_to_company'), false);
+    assert.equal(ruleCodes(result).includes('invoice_issued_by_own_company'), false);
+  });
+
+  it('does not flag when the buyer NIP is missing', () => {
+    const result = evaluateInvoiceRisk(invoice(), [], [], OWN_NIP);
+    assert.equal(ruleCodes(result).includes('invoice_not_addressed_to_company'), false);
+  });
+
+  it('does not flag when the company has no NIP', () => {
+    const result = evaluateInvoiceRisk(invoice(), [], [], null);
+    assert.equal(ruleCodes(result).includes('invoice_not_addressed_to_company'), false);
+  });
+
+  it('normalizes spacing in the buyer NIP', () => {
+    const result = evaluateInvoiceRisk(invoice({ sellerNip: NIP, buyerNip: '123-456-32-18' }), [], [], OWN_NIP);
+    const finding = result.findings.find((f) => f.ruleCode === 'invoice_not_addressed_to_company');
+    assert.ok(finding);
+  });
+
+  it('runs first, before the NIP findings', () => {
+    const result = evaluateInvoiceRisk(invoice({ sellerNip: OWN_NIP, buyerNip: '1234563218' }), [], [], OWN_NIP);
+    assert.equal(result.findings[0].ruleCode, 'invoice_issued_by_own_company');
   });
 });
 

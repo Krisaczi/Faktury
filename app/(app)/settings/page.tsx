@@ -524,8 +524,9 @@ function BillingCard({ role }: { role: string }) {
                   </div>
                   <div className="rounded-lg border border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/20 p-3 space-y-2">
                     <p className="text-xs font-semibold text-blue-700 dark:text-blue-400">Profesjonalny</p>
+                    <p className="text-xs font-semibold text-emerald-500 dark:text-blue-400">490 zł miesięcznie</p>
                     <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
-                      <li className="flex items-start gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />490 zł miesięcznie</li>
+                      
                       <li className="flex items-start gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />Nielimitowana liczba dostawców i generowanych raportów</li>
                       <li className="flex items-start gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />Wystawiaj faktury bez limitu</li>
                       <li className="flex items-start gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />Priorytetowe wsparcie</li>

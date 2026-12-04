@@ -159,7 +159,7 @@ function SeverityBadge({ severity }: { severity: InvoiceFlag['severity'] }) {
   };
   return (
     <Badge variant="outline" className={cn('capitalize text-xs font-medium', styles[severity] ?? '')}>
-      {severity}
+      {SEVERITY_LABEL[severity] ?? severity}
     </Badge>
   );
 }
@@ -247,6 +247,26 @@ const FLAG_TYPES = [
   'manual',
 ] as const;
 
+const FLAG_TYPE_LABEL: Record<string, string> = {
+  duplicate_invoice:        'Zduplikowana faktura',
+  split_payment_violation:  'Naruszenie podzielonej płatności',
+  suspicious_nip:           'Podejrzany NIP',
+  blacklisted_bank_account: 'Rachunek na czarnej liście',
+  amount_anomaly:           'Anomalia kwoty',
+  missing_fields:           'Brakujące pola',
+  date_discrepancy:         'Rozbieżność dat',
+  vendor_mismatch:          'Niezgodność dostawcy',
+  manual:                   'Ręczna',
+};
+
+const SEVERITY_LABEL: Record<InvoiceFlag['severity'], string> = {
+  info:     'Informacja',
+  low:      'Niski',
+  medium:   'Średni',
+  high:     'Wysoki',
+  critical: 'Krytyczny',
+};
+
 function AddFlagDialog({
   onAdd,
 }: {
@@ -296,7 +316,7 @@ function AddFlagDialog({
         <DialogHeader>
           <DialogTitle>Dodaj flagę ryzyka</DialogTitle>
           <DialogDescription>
-            Ręcznie oznacz tę fakturę do weryfikacji. Flagi są rejestrowane i widoczne dla Twojego zespołu..
+            Ręcznie oznacz tę fakturę do weryfikacji. Flagi są rejestrowane i widoczne dla Twojego zespołu.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
@@ -316,7 +336,7 @@ function AddFlagDialog({
                 <SelectContent>
                   {FLAG_TYPES.map((t) => (
                     <SelectItem key={t} value={t}>
-                      {t.replace(/_/g, ' ')}
+                      {FLAG_TYPE_LABEL[t] ?? t.replace(/_/g, ' ')}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -330,7 +350,7 @@ function AddFlagDialog({
                 </SelectTrigger>
                 <SelectContent>
                   {(['info', 'low', 'medium', 'high', 'critical'] as const).map((s) => (
-                    <SelectItem key={s} value={s} className="capitalize">{s}</SelectItem>
+                    <SelectItem key={s} value={s}>{SEVERITY_LABEL[s]}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -343,7 +363,7 @@ function AddFlagDialog({
             </Label>
             <Textarea
               id="flag-message"
-              placeholder="Describe the risk or anomaly observed…"
+              placeholder="Dodaj opis…"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               maxLength={500}
@@ -498,7 +518,7 @@ function FlagCard({
           <div className="grid grid-cols-2 gap-3 text-xs text-slate-500 dark:text-slate-400">
             <div>
               <span className="font-medium text-slate-600 dark:text-slate-300">Rodzaj: </span>
-              {flag.type.replace(/_/g, ' ')}
+              {FLAG_TYPE_LABEL[flag.type] ?? flag.type.replace(/_/g, ' ')}
             </div>
             <div>
               <span className="font-medium text-slate-600 dark:text-slate-300">Status: </span>
