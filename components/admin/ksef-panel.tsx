@@ -262,10 +262,7 @@ export function KsefPanel({
           <dt className="text-xs font-medium text-slate-400 uppercase tracking-wide mb-0.5">Data wysłania</dt>
           <dd className="text-sm text-slate-800 dark:text-slate-200">{fmtDateTime(sentAt)}</dd>
         </div>
-        <div>
-          <dt className="text-xs font-medium text-slate-400 uppercase tracking-wide mb-0.5">Data akceptacji</dt>
-          <dd className="text-sm text-slate-800 dark:text-slate-200">{fmtDateTime(acceptedAt)}</dd>
-        </div>
+        
         {isMock !== null && (
           <div>
             <dt className="text-xs font-medium text-slate-400 uppercase tracking-wide mb-0.5">Tryb podpisu</dt>

@@ -107,7 +107,7 @@ function buildXlsx(rows: InvoiceRow[]): Buffer {
     { label: 'Waluta',              width: 8  },
     { label: 'Numer ref. KSeF',     width: 28 },
     { label: 'Data wysłania KSeF',  width: 16 },
-    { label: 'Data akceptacji KSeF', width: 16 },
+   
   ];
 
   // Style indices
