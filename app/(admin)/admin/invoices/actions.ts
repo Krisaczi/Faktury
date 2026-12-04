@@ -787,7 +787,7 @@ export async function checkKsefStatus(invoiceId: string): Promise<KsefStatusResu
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { data: inv } = await (supabase as any)
       .from('issued_invoices')
-      .select('id, status, company_id, ksef_reference_no, ksef_status, ksef_accepted_at, ksef_submission_id')
+      .select('id, status, company_id, ksef_reference_no, ksef_status, ksef_accepted_at')
       .eq('id', invoiceId)
       .maybeSingle();
 
@@ -796,7 +796,7 @@ export async function checkKsefStatus(invoiceId: string): Promise<KsefStatusResu
     if (invCompanyId !== companyId && !isOwner) {
       return { ok: false, error: 'Brak dostępu do tej faktury.' };
     }
-    if (!inv.ksef_reference_no && !inv.ksef_submission_id) {
+    if (!inv.ksef_reference_no) {
       return { ok: false, error: 'Brak numeru referencyjnego KSeF — faktura nie była jeszcze wysłana.' };
     }
 
@@ -830,7 +830,7 @@ export async function checkKsefStatus(invoiceId: string): Promise<KsefStatusResu
       return { ok: false, error: 'Firma nie ma numeru NIP.' };
     }
 
-    const submissionId = inv.ksef_submission_id ?? inv.ksef_reference_no;
+    const submissionId = inv.ksef_reference_no;
     const result = await pollKsefStatus({
       submissionId,
       credentials: { token: creds.token, environment: creds.environment as 'test' | 'prod' },
