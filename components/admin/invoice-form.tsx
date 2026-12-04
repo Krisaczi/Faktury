@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useForm, useFieldArray, useWatch } from 'react-hook-form';
+import { useForm, useFieldArray, useWatch, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
@@ -130,6 +130,26 @@ const PAYMENT_LABELS = {
   other:    'Inne',
 };
 
+const FIELD_LABELS: Record<string, string> = {
+  seller_name:    'Nazwa sprzedawcy',
+  seller_nip:     'NIP sprzedawcy',
+  seller_address: 'Adres sprzedawcy',
+  buyer_name:     'Nazwa nabywcy',
+  buyer_nip:      'NIP nabywcy',
+  buyer_email:    'E-mail nabywcy',
+  issue_date:     'Data wystawienia',
+  invoice_number: 'Numer faktury',
+};
+
+const ITEM_FIELD_LABELS: Record<string, string> = {
+  name:           'Nazwa / opis',
+  unit:           'Jednostka',
+  quantity:       'Ilość',
+  unit_price_net: 'Cena netto',
+  vat_rate:       'Stawka VAT',
+  discount_pct:   'Rabat %',
+};
+
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function InvoiceForm({ mode, invoiceId, defaultValues, defaultNumberingMode, sellerDefaults, buyerDefaults, initialCustomer, sellerAddressDetails, sellerAddressMeta, sellerRole }: Props) {
@@ -137,6 +157,7 @@ export function InvoiceForm({ mode, invoiceId, defaultValues, defaultNumberingMo
   const [isPending, startTransition] = useTransition();
   const [intent, setIntent] = useTransitionState<'draft' | 'validate'>('draft');
   const [validationIssues, setValidationIssues] = useState<InvoiceValidationIssue[]>([]);
+  const [formMissing, setFormMissing] = useState<string[]>([]);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(initialCustomer ?? null);
   const [buyerTouched, setBuyerTouched] = useState(false);
   const usage = useInvoiceUsage();
@@ -207,9 +228,44 @@ export function InvoiceForm({ mode, invoiceId, defaultValues, defaultNumberingMo
   const qtyMin = isCorrection ? undefined : '0.0001';
   const priceMin = isCorrection ? undefined : '0';
 
+  const onInvalid = useCallback(
+    (errs: FieldErrors<LocalFormValues>) => {
+      const missing: string[] = [];
+      for (const [key, value] of Object.entries(errs)) {
+        if (key === 'items' && value && typeof value === 'object') {
+          const itemErrors = value as Record<string, unknown>;
+          for (const [idx, itemErr] of Object.entries(itemErrors)) {
+            if (idx === 'root' && itemErr && typeof itemErr === 'object' && 'message' in itemErr) {
+              missing.push(String((itemErr as { message?: string }).message));
+              continue;
+            }
+            if (!itemErr || typeof itemErr !== 'object') continue;
+            for (const [field, fieldErr] of Object.entries(itemErr)) {
+              if (fieldErr && typeof fieldErr === 'object' && 'message' in fieldErr && (fieldErr as { message?: string }).message) {
+                const label = ITEM_FIELD_LABELS[field] ?? field;
+                const msg = (fieldErr as { message?: string }).message;
+                missing.push(`Pozycja ${Number(idx) + 1}: ${label}${msg && msg !== 'Wymagane' ? ` — ${msg}` : ''}`);
+              }
+            }
+          }
+        } else if (value && typeof value === 'object' && 'message' in value) {
+          missing.push(FIELD_LABELS[key] ?? key);
+        }
+      }
+      setFormMissing(missing);
+      if (missing.length > 0) {
+        toast.error('Formularz zawiera błędy', {
+          description: `Uzupełnij wymagane pola: ${missing.join(', ')}`,
+        });
+      }
+    },
+    []
+  );
+
   const onSubmit = useCallback(
     (intentValue: 'draft' | 'validate') =>
       handleSubmit(async (data: LocalFormValues) => {
+        setFormMissing([]);
         const normalize = (v: string | null | undefined) =>
           v && v.trim() !== '' ? v.trim() : undefined;
 
@@ -258,8 +314,8 @@ export function InvoiceForm({ mode, invoiceId, defaultValues, defaultNumberingMo
           );
           router.push(`/admin/invoices/${result.id}`);
         });
-      })(),
-    [handleSubmit, mode, invoiceId, router, autoGenerateNumber, useOverride, isOwner, overrideAddress]
+      }, onInvalid)(),
+    [handleSubmit, onInvalid, mode, invoiceId, router, autoGenerateNumber, useOverride, isOwner, overrideAddress]
   );
 
   return (
@@ -546,7 +602,13 @@ export function InvoiceForm({ mode, invoiceId, defaultValues, defaultNumberingMo
 
         {!selectedCustomer && (
           <div className="mt-3">
-            <details className="group">
+            {errors.buyer_name?.message && (
+              <p className="mb-2 text-xs text-red-500 flex items-center gap-1">
+                <AlertCircle className="w-3 h-3" />
+                Nazwa nabywcy jest wymagana — uzupełnij dane poniżej lub wybierz klienta z listy.
+              </p>
+            )}
+            <details className="group" open={errors.buyer_name ? true : undefined}>
               <summary className="text-xs text-slate-400 cursor-pointer flex items-center gap-1.5 select-none">
                 <Info className="w-3 h-3" />
                 Wprowadź dane nabywcy ręcznie
@@ -846,6 +908,20 @@ export function InvoiceForm({ mode, invoiceId, defaultValues, defaultNumberingMo
       )}
 
       {/* ── Action bar ────────────────────────────────────────────────── */}
+      {formMissing.length > 0 && (
+        <div
+          role="alert"
+          className="flex items-start gap-3 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 px-4 py-3"
+        >
+          <AlertTriangle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-red-700 dark:text-red-300">
+            <p className="font-medium">Formularz zawiera błędy — uzupełnij wymagane pola:</p>
+            <ul className="list-disc list-inside mt-1 space-y-0.5 text-xs">
+              {formMissing.map((m) => <li key={m}>{m}</li>)}
+            </ul>
+          </div>
+        </div>
+      )}
       {validationIssues.length > 0 && <InvoiceValidationSummary issues={validationIssues} />}
       <div className="sticky bottom-0 z-10 flex items-center justify-between gap-4 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-0 py-4">
         <div className="flex items-center gap-3">

@@ -4,7 +4,7 @@
 
 - Invoice management application (faktury) with multi-tier subscription plans, live at bezpiecznefaktury.pl
 - Plans include Starter (10 invoices/month, 25 vendors/contractors) and Professional (no such limits)
-- Admin section includes invoices management and vendors (dostawcy) pages; settings page supports plan upgrades
+- Admin section includes invoices management (list, new-invoice form) and vendors (dostawcy) pages; settings page supports plan upgrades
 - Vendor records carry CEIDG data: `ceidg_status`, `ceidg_checked_at`, and NIP
 - Vendor bank accounts support Polish VAT White List (biała lista) verification via Ministry of Finance API; accounts have a `verified_on_white_list` flag plus last-check date
 - Invoices have risk-flags: Add Flag Dialog with type + severity, flags rendered as detail cards/badges; automated risk-check engine runs on upload/parsing and creates Polish-labeled flags
@@ -18,13 +18,14 @@
 ## Visual design & UX direction
 
 - Stack: Next.js (App Router, Server/Client Components), Tailwind CSS, shadcn/ui, Lucide React icons
+- Form validation pattern (new-invoice form): inline field errors plus a red error-summary panel listing all missing fields above the action buttons, a toast on failed validation, and auto-expanding collapsed sections containing invalid fields (e.g. buyer data under "Wprowadź dane nabywcy ręcznie"); invalid invoice line items get red borders. Draft saving doesn't require all fields
 - Plan-usage counter pattern: banner with text + progress bar; color states: default → amber (near limit) → red (limit reached); limit-reached banner has inline CTA ("Zaktualizuj plan") linking to settings
 - Plan-gated UI: Starter-only components render nothing for other plans
 - Vendor profile page uses mapped label/value row cards ("Vendor Details", "Bank Accounts") — new fields fit the row pattern
 - Status badge coloring: green = positive ("Aktywny", "White List verified"), grey = unverified/neutral, red = negative, amber = warning
 - Verification actions (CEIDG, white list): spinner while running; errors surface under the relevant row or as toast; missing NIP disables button with hint; warning toast when account isn't assigned to vendor; status refreshes immediately after verification
-- Enum display pattern: label-mapping functions translate stored English values to Polish; reused across dropdowns and detail cards (flag types: Zduplikowana faktura, Podejrzany NIP, Anomalia kwoty, Ręczna; risk levels: Informacja, Niski, Średni, Wysoki, Krytyczny)
-- Full Polish coverage for invoice flags now includes: overall risk badge (Niski/Średni/Wysoki/Krytyczny), risk-results card ("Wyniki ryzyka", "Nie wykryto ryzyka dla tej faktury"), flag statuses (Otwarta/Uznana/Eskalowana/Odrzucona), Add Flag Dialog labels/validation/button ("Dodaj flagę")
+- Enum display pattern: label-mapping functions translate stored English values to Polish; reused across dropdowns and detail cards (flag types: Zduplikowana faktura, Podejrzany NIP, Anomalia kwoty, Ręczna; risk levels: Informacja, Niski, Średni, Wysoki, Krytyczny; flag statuses: Otwarta/Uznana/Eskalowana/Odrzucona)
+- Invoice risk UI: overall risk badge, risk-results card ("Wyniki ryzyka", "Nie wykryto ryzyka dla tej faktury"), Add Flag Dialog fully in Polish ("Dodaj flagę")
 
 ## Decisions, constraints & rationale
 
@@ -36,10 +37,11 @@
 - White-list verification: MF API checked with vendor NIP + account number; result persisted on account; audit table with company-scoped RLS; API endpoint verifies vendor accounts directly
 - CEIDG verification: `lookup(nip)` hook returns found/error with `checkedAt`; vendor update path persists status and check time
 - CEIDG/MF services can fail (not found, rate limiting, unassigned account) — errors shown, not silently ignored
-- Risk flags: DB stores enum values unchanged; only presentation layer maps to Polish (extends to risk levels and flag statuses)
+- Risk flags: DB stores enum values unchanged; only presentation layer maps to Polish
 - Fixed severity dropdown bug: it was submitting Polish strings to DB; now shows Polish labels but stores canonical English values (info, low, medium…)
-- Risk engine rule order matters: first check is "invoice not addressed to logged-in company" — compares invoice buyer NIP against company NIP (critical red flag); also flags seller NIP == own NIP (sales invoice uploaded instead of cost invoice). NIP comparison normalizes spaces/dashes; check safely skipped when company or invoice lacks NIP. Engine runs only on new uploads — existing invoices aren't retroactively re-checked
+- Risk engine rule order matters: first check is "invoice not addressed to logged-in company" — compares invoice buyer NIP against company NIP (critical red flag); also flags seller NIP == own NIP. NIP comparison normalizes spaces/dashes; safely skipped when NIP missing. Engine runs only on new uploads — no retroactive re-checks
 - Fixed build-blocking bug in settings bank accounts: delete-account was sending wrong request method/type
+- New-invoice form validation: silent inline errors were invisible because buyer fields were in a collapsed section and there was no summary — fixed with error summary + toast + auto-expand
 
 ## Open questions & assumptions
 

@@ -108,8 +108,8 @@ export default function SignupPage() {
           </CardTitle>
           <CardDescription className="text-center text-slate-500 dark:text-slate-400">
             {isResent
-              ? 'A new confirmation link has been sent to your email address. Click it to activate your account.'
-              : 'We sent a verification link to your email address. Click it to activate your account.'}
+              ? 'Na Twój adres e-mail został wysłany nowy link aktywacyjny. Kliknij go, aby aktywować swoje konto..'
+              : 'Wysłaliśmy link weryfikacyjny na Twój adres e-mail. Kliknij go, aby aktywować swoje konto..'}
           </CardDescription>
         </CardHeader>
         <CardFooter className="justify-center">
@@ -148,7 +148,7 @@ export default function SignupPage() {
             <Input
               id="full_name"
               type="text"
-              placeholder="Jane Smith"
+              placeholder="Jan Kowalski"
               autoComplete="name"
               {...register('full_name')}
               className={errors.full_name ? 'border-red-400 focus-visible:ring-red-400' : ''}
@@ -165,7 +165,7 @@ export default function SignupPage() {
             <Input
               id="email"
               type="email"
-              placeholder="you@company.com"
+              placeholder="ty@wwojafirma.com"
               autoComplete="email"
               {...register('email')}
               className={errors.email ? 'border-red-400 focus-visible:ring-red-400' : ''}
