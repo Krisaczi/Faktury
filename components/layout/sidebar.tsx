@@ -511,7 +511,7 @@ export function Sidebar() {
                 )}
               >
                 <LogOut className="w-4 h-4 flex-shrink-0" />
-                {!collapsed && <span className="text-sm">Sign out</span>}
+                {!collapsed && <span className="text-sm">Wyloguj się</span>}
               </Button>
             </TooltipTrigger>
             {collapsed && (
