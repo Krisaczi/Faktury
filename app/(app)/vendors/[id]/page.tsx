@@ -269,7 +269,7 @@ function EditVendorDialog({
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-2 h-9">
           <Edit className="w-4 h-4" />
-          Edit Vendor
+          Edytuj dostawcę
         </Button>
       </DialogTrigger>
       <DialogContent className="flex max-h-[90vh] flex-col gap-4 overflow-hidden sm:max-w-3xl">
@@ -718,7 +718,7 @@ export default function VendorProfilePage() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {[
                 {
-                  label: 'Total Invoices',
+                  label: 'Łączna liczba faktur',
                   value: stats?.total_invoices ?? 0,
                   sub: lastActivity?.last_invoice_date ? `Last: ${fmt(lastActivity.last_invoice_date)}` : undefined,
                   color: 'text-slate-900 dark:text-white',
@@ -726,25 +726,25 @@ export default function VendorProfilePage() {
                   icon: <FileText className="w-4 h-4 text-slate-400" />,
                 },
                 {
-                  label: 'Avg Invoice',
+                  label: 'Średnia kwota faktury',
                   value: fmtCurrency(stats?.avg_amount ?? null),
-                  sub: `Total: ${fmtCurrency(stats?.total_amount ?? null)}`,
+                  sub: `Łączna kwota: ${fmtCurrency(stats?.total_amount ?? null)}`,
                   color: 'text-blue-700 dark:text-blue-400',
                   bg: 'bg-blue-50 dark:bg-blue-900/20',
                   icon: <TrendingUp className="w-4 h-4 text-blue-400" />,
                 },
                 {
-                  label: 'High Risk',
+                  label: 'Wysokie ryzyko',
                   value: stats?.high_risk_count ?? 0,
-                  sub: `${stats?.flagged_count ?? 0} flagged`,
+                  sub: `${stats?.flagged_count ?? 0} oznaczono`,
                   color: (stats?.high_risk_count ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400',
                   bg: (stats?.high_risk_count ?? 0) > 0 ? 'bg-red-50 dark:bg-red-900/20' : 'bg-emerald-50 dark:bg-emerald-900/20',
                   icon: <Shield className="w-4 h-4 text-red-400" />,
                 },
                 {
-                  label: 'Open Flags',
+                  label: 'Oczekujące weryfikacji',
                   value: stats?.open_flags_count ?? 0,
-                  sub: 'Across all invoices',
+                  
                   color: (stats?.open_flags_count ?? 0) > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500',
                   bg: (stats?.open_flags_count ?? 0) > 0 ? 'bg-amber-50 dark:bg-amber-900/20' : 'bg-slate-50 dark:bg-slate-800/50',
                   icon: <AlertTriangle className="w-4 h-4 text-amber-400" />,
@@ -787,16 +787,16 @@ export default function VendorProfilePage() {
                     </CardHeader>
                     <CardContent className="divide-y divide-slate-100 dark:divide-slate-800">
                       {[
-                        { label: 'Name',         value: vendor.name },
+                        { label: 'Nazwa',         value: vendor.name },
                         { label: 'NIP',          value: vendor.nip,            mono: true },
-                        { label: 'Category',     value: vendor.category },
-                        { label: 'Contact',      value: vendor.contact_email ? (
+                        { label: 'Kategoria',     value: vendor.category },
+                        { label: 'Kontakt',      value: vendor.contact_email ? (
                           <a href={`mailto:${vendor.contact_email}`} className="text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1">
                             <Mail className="w-3 h-3" />{vendor.contact_email}
                           </a>
                         ) : null },
-                        { label: 'Risk Score',   value: <RiskScoreBadge score={vendor.risk_score} /> },
-                        { label: 'Member Since', value: fmt(vendor.created_at) },
+                        { label: 'Poziom ryzyka',   value: <RiskScoreBadge score={vendor.risk_score} /> },
+                        { label: 'Dodano', value: fmt(vendor.created_at) },
                       ].map(({ label, value, mono }) => (
                         <div key={label} className="flex items-start justify-between gap-4 py-2.5">
                           <span className="text-sm text-slate-500 dark:text-slate-400 flex-shrink-0 w-28">{label}</span>
@@ -877,7 +877,7 @@ export default function VendorProfilePage() {
                               </div>
                               <div className="flex items-center justify-between gap-2">
                                 <div className="text-xs text-slate-400">
-                                  W dodatku {fmt(acc.created_at)}
+                                  Dodano {fmt(acc.created_at)}
                                 </div>
                                 {acc.verified_on_white_list ? (
                                   <Badge variant="outline" className="text-[10px] bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800 gap-1">
@@ -893,8 +893,8 @@ export default function VendorProfilePage() {
                               <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
                                 <span className="text-xs text-slate-400">
                                   {acc.verified_on_white_list && acc.verification_date
-                                    ? `Checked ${fmt(acc.verification_date)}`
-                                    : 'Verify against the VAT White List (biała lista)'}
+                                    ? `Sprawdzono ${fmt(acc.verification_date)}`
+                                    : 'Sprawdź na białej liście'}
                                 </span>
                                 <Button
                                   variant="outline"
@@ -984,9 +984,9 @@ export default function VendorProfilePage() {
                     <div>
                       <CardTitle className="text-base flex items-center gap-2">
                         <TrendingUp className="w-4 h-4 text-slate-500" />
-                        Risk Trend
+                        Analiza
                       </CardTitle>
-                      <CardDescription className="text-xs mt-0.5">Invoices vs flagged over time</CardDescription>
+                      <CardDescription className="text-xs mt-0.5">Łączna liczba faktury a faktury oznaczone</CardDescription>
                     </div>
                     <div className="flex items-center gap-2">
                       <Select value={granularity} onValueChange={(v) => setGranularity(v as typeof granularity)}>
@@ -1086,7 +1086,7 @@ export default function VendorProfilePage() {
                         type="text"
                         value={searchInput}
                         onChange={(e) => handleSearch(e.target.value)}
-                        placeholder="Search invoice #..."
+                        placeholder="Wyszukaj fakturę #..."
                         className="w-full pl-8 pr-3 py-1.5 text-sm border border-slate-200 dark:border-slate-700 rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
                       />
                       {searchInput && (
@@ -1100,8 +1100,8 @@ export default function VendorProfilePage() {
                         <SelectValue placeholder="All risk" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All risk</SelectItem>
-                        {['critical', 'high', 'medium', 'low'].map((r) => (
+                        <SelectItem value="all">Wszystkie ryzyka</SelectItem>
+                        {['krytyczne', 'wysokie', 'średnie', 'niskie'].map((r) => (
                           <SelectItem key={r} value={r} className="capitalize">{r}</SelectItem>
                         ))}
                       </SelectContent>
@@ -1117,12 +1117,12 @@ export default function VendorProfilePage() {
                     <thead>
                       <tr className="border-b border-slate-100 dark:border-slate-800">
                         {[
-                          { label: 'Invoice #', field: null,        w: 'w-36' },
-                          { label: 'Risk',       field: null,        w: 'w-24' },
-                          { label: 'Issue Date', field: 'issue_date',w: 'w-28' },
-                          { label: 'Amount',     field: 'amount',    w: 'w-28 text-right' },
-                          { label: 'Flags',      field: null,        w: 'w-20 text-center' },
-                          { label: 'Actions',    field: null,        w: 'w-16 text-center' },
+                          { label: 'Faktura #', field: null,        w: 'w-36' },
+                          { label: 'Ryzyko',       field: null,        w: 'w-24' },
+                          { label: 'Data faktury', field: 'issue_date',w: 'w-28' },
+                          { label: 'Kowta',     field: 'amount',    w: 'w-28 text-right' },
+                          { label: 'Flagi',      field: null,        w: 'w-20 text-center' },
+                          { label: 'Działania',    field: null,        w: 'w-16 text-center' },
                         ].map(({ label, field, w }) => (
                           <th key={label} className={cn('px-4 py-2.5 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider', w)}>
                             {field ? (
