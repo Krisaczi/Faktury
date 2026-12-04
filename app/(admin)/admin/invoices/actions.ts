@@ -778,18 +778,24 @@ export type KsefStatusResult =
  */
 export async function checkKsefStatus(invoiceId: string): Promise<KsefStatusResult> {
   try {
-    const { companyId } = await requireInvoicingUser();
+    const { companyId, isOwner } = await requireInvoicingUser();
     const supabase = await getSupabaseServerClient();
 
+    // The admin list shows invoices from all companies; owners may check any of
+    // them, so look the invoice up without the company filter and verify access
+    // against the invoice's own company (which also owns the KSeF credentials).
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { data: inv } = await (supabase as any)
       .from('issued_invoices')
       .select('id, status, company_id, ksef_reference_no, ksef_status, ksef_accepted_at, ksef_submission_id')
       .eq('id', invoiceId)
-      .eq('company_id', companyId)
       .maybeSingle();
 
     if (!inv) return { ok: false, error: 'Faktura nie istnieje lub brak dostępu.' };
+    const invCompanyId = inv.company_id as string;
+    if (invCompanyId !== companyId && !isOwner) {
+      return { ok: false, error: 'Brak dostępu do tej faktury.' };
+    }
     if (!inv.ksef_reference_no && !inv.ksef_submission_id) {
       return { ok: false, error: 'Brak numeru referencyjnego KSeF — faktura nie była jeszcze wysłana.' };
     }
@@ -799,7 +805,7 @@ export async function checkKsefStatus(invoiceId: string): Promise<KsefStatusResu
     const { data: creds } = await (supabase as any)
       .from('ksef_credentials')
       .select('token, environment')
-      .eq('company_id', companyId)
+      .eq('company_id', invCompanyId)
       .order('updated_at', { ascending: false })
       .limit(1)
       .maybeSingle();
@@ -817,7 +823,7 @@ export async function checkKsefStatus(invoiceId: string): Promise<KsefStatusResu
     const { data: company } = await (supabase as any)
       .from('companies')
       .select('nip')
-      .eq('id', companyId)
+      .eq('id', invCompanyId)
       .maybeSingle();
 
     if (!company?.nip) {
