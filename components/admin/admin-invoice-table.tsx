@@ -330,7 +330,9 @@ export function AdminInvoiceTable({ rows, totalCount, searchParams }: Props) {
                 {/* KSeF status + manual refresh */}
                 <div className="flex items-center justify-start md:justify-between gap-2 min-w-0">
                   <KsefBadge status={inv.ksef_status as KsefStatus | null} />
-                  {(inv.ksef_status === 'pending' || inv.ksef_status === 'processing') && (
+                  {(inv.ksef_status === 'pending' ||
+                    inv.ksef_status === 'processing' ||
+                    (inv.ksef_status === 'accepted' && !inv.ksef_accepted_at)) && (
                     <Button
                       variant="ghost"
                       size="sm"

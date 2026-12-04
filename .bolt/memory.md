@@ -19,6 +19,7 @@
 
 - Stack: Next.js App Router (Server/Client Components), Tailwind, shadcn/ui, Lucide icons
 - Pattern: per-row icon buttons in list tables (e.g. KSeF status refresh button in KSeF column) — buttons must live outside row-link wrappers to avoid nested interactive elements; spinner during check, toast confirmation ("Faktura zaakceptowana przez KSeF" + date) on result
+- KSeF refresh button visibility rule (fixed): show for pending/processing invoices AND accepted invoices missing an acceptance date; same visibility in detail panel's "Sprawdź status"
 - New-invoice form validation: inline field errors + red error-summary panel + toast on failure + auto-expand collapsed sections with invalid fields; invalid line items get red borders
 - Plan-usage counter: banner + progress bar; default → amber (near limit) → red (limit reached) with inline CTA "Zaktualizuj plan"; plan-gated components render nothing for non-matching plans
 - Vendor profile: mapped label/value row cards ("Vendor Details", "Bank Accounts"); new fields follow row pattern
@@ -33,8 +34,8 @@
 - White-list: MF API check with NIP + account number, result persisted; CEIDG: `lookup(nip)` hook persists status + check time; external services can fail/rate-limit — errors surfaced, never silent
 - Risk engine: DB stores raw enums; first rule = invoice buyer NIP ≠ company NIP (critical), also flags seller NIP == own; NIPs normalized (spaces/dashes), skipped when missing; runs only on new uploads
 - Fixed: severity dropdown storing Polish strings (now canonical English); settings delete-account wrong request method; new-invoice invisible validation errors
-- KSeF acceptance date: persisted by send path, webhook, retry worker (previously only admin status-check); old invoices lack dates
-- New: manual per-row KSeF status check on invoice list reuses company-scoped `checkKsefStatus` server action (writes acceptance date, revalidates list); row restructured so button sits outside the row link. Only works for invoices still "oczekująca"/"przetwarzanie" in KSeF — historically accepted-before-fix invoices cannot recover their date. Requires deploy to go live
+- KSeF acceptance date: persisted by send path, webhook, retry worker, manual status check; old invoices lack dates
+- KSeF status-check flow extended: row button + detail "Sprawdź status" both visible for accepted-but-dateless invoices; reuses company-scoped `checkKsefStatus` server action (writes date, revalidates list). Limitation: KSeF status endpoint doesn't expose historical acceptance timestamp — recovered date may reflect check time. Requires deploy to go live
 
 ## Open questions & assumptions
 
@@ -44,4 +45,4 @@
 - White-list re-verification cadence undefined
 - On-demand re-check of risk engine for existing invoices unresolved
 - Polish localization of white-list labels unresolved
-- Backfill of historical KSeF acceptance dates (beyond manual "Sprawdź status"/row button) unresolved
+- Whether inexact recovered KSeF acceptance timestamps (check-time vs. original) are acceptable to user; automated backfill for historical invoices still unresolved

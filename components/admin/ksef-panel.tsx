@@ -174,7 +174,12 @@ export function KsefPanel({
   // ─ Derived state ────────────────────────────────────────────────────────────
 
   const canSend = allowSend && localInvStatus === 'ready_for_ksef';
-  const canCheck = allowSend && !!referenceNo && (ksefStatus === 'pending' || ksefStatus === 'processing');
+  // Also allow re-checking an accepted invoice whose acceptance date was never stored
+  const canCheck = allowSend && !!referenceNo && (
+    ksefStatus === 'pending' ||
+    ksefStatus === 'processing' ||
+    (ksefStatus === 'accepted' && !acceptedAt)
+  );
 
   const ksefCfg = ksefStatus ? KSEF_STATUS_CONFIG[ksefStatus] : null;
 

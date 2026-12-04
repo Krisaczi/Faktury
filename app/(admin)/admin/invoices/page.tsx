@@ -23,6 +23,7 @@ export type AdminInvoiceListItem = Pick<
   | 'currency'
   | 'status'
   | 'ksef_status'
+  | 'ksef_accepted_at'
   | 'created_at'
 >;
 
@@ -49,7 +50,7 @@ async function fetchInvoices(params: SearchParams): Promise<{
   let query = (supabase as any)
     .from('issued_invoices')
     .select(
-      'id, invoice_number, buyer_name, buyer_nip, issue_date, gross_total, currency, status, ksef_status, created_at',
+      'id, invoice_number, buyer_name, buyer_nip, issue_date, gross_total, currency, status, ksef_status, ksef_accepted_at, created_at',
       { count: 'exact' }
     )
     .order('created_at', { ascending: false })
