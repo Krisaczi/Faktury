@@ -1,9 +1,10 @@
 'use client';
 
-import { useCallback, useTransition } from 'react';
+import { useCallback, useState, useTransition } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
+import { toast } from 'sonner';
 import {
   Search,
   ChevronLeft,
@@ -12,6 +13,8 @@ import {
   X,
   Filter,
   Calendar,
+  RefreshCw,
+  Loader2,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -27,6 +30,7 @@ import { cn } from '@/lib/utils';
 import type { AdminInvoiceListItem } from '@/app/(admin)/admin/invoices/page';
 import type { IssuedInvoiceStatus, KsefStatus } from '@/types/issued-invoice';
 import { STATUS_LABELS, KSEF_STATUS_LABELS } from '@/types/issued-invoice';
+import { checkKsefStatus } from '@/app/(admin)/admin/invoices/actions';
 
 const PAGE_SIZE = 25;
 
@@ -90,6 +94,32 @@ export function AdminInvoiceTable({ rows, totalCount, searchParams }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const [, startTransition] = useTransition();
+  const [checkingId, setCheckingId] = useState<string | null>(null);
+
+  const handleCheckStatus = useCallback(
+    async (id: string) => {
+      setCheckingId(id);
+      const result = await checkKsefStatus(id);
+      setCheckingId(null);
+      if (!result.ok) {
+        toast.error('Nie udało się sprawdzić statusu KSeF', { description: result.error });
+        return;
+      }
+      if (result.status === 'accepted') {
+        toast.success('Faktura zaakceptowana przez KSeF', {
+          description: result.acceptedAt
+            ? `Data akceptacji: ${format(parseISO(result.acceptedAt), 'dd.MM.yyyy HH:mm')}`
+            : undefined,
+        });
+      } else if (result.status === 'rejected') {
+        toast.error('Faktura odrzucona przez KSeF');
+      } else {
+        toast.info(`Status KSeF: ${KSEF_STATUS_LABELS[result.status as KsefStatus] ?? result.status}`);
+      }
+      router.refresh();
+    },
+    [router]
+  );
 
   const currentPage = Math.max(1, parseInt(searchParams.page ?? '1', 10));
   const totalPages  = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
@@ -241,14 +271,18 @@ export function AdminInvoiceTable({ rows, totalCount, searchParams }: Props) {
 
           <div role="list" aria-label="Lista faktur wystawionych">
             {rows.map((inv, i) => (
-              <Link
+              <div
                 key={inv.id}
-                href={`/admin/invoices/${inv.id}`}
                 role="listitem"
                 className={cn(
-                  'grid grid-cols-1 md:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,1.3fr)] gap-4 items-center px-5 py-4 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group',
+                  'group grid grid-cols-1 md:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,1.3fr)] gap-4 items-center px-5 py-4 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors',
                   i < rows.length - 1 && 'border-b border-slate-100 dark:border-slate-800'
                 )}
+              >
+              <Link
+                href={`/admin/invoices/${inv.id}`}
+                aria-label={`Otwórz fakturę ${inv.invoice_number}`}
+                className="contents"
               >
                 {/* Invoice number */}
                 <div className="flex items-center gap-3 min-w-0">
@@ -291,12 +325,29 @@ export function AdminInvoiceTable({ rows, totalCount, searchParams }: Props) {
                 <div>
                   <StatusBadge status={inv.status as IssuedInvoiceStatus} />
                 </div>
-
-                {/* KSeF status */}
-                <div>
-                  <KsefBadge status={inv.ksef_status as KsefStatus | null} />
-                </div>
               </Link>
+
+                {/* KSeF status + manual refresh */}
+                <div className="flex items-center justify-start md:justify-between gap-2 min-w-0">
+                  <KsefBadge status={inv.ksef_status as KsefStatus | null} />
+                  {(inv.ksef_status === 'pending' || inv.ksef_status === 'processing') && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 w-7 p-0 flex-shrink-0 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400"
+                      disabled={checkingId !== null}
+                      onClick={() => handleCheckStatus(inv.id)}
+                      aria-label="Sprawdź status KSeF"
+                    >
+                      {checkingId === inv.id ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <RefreshCw className="w-3.5 h-3.5" />
+                      )}
+                    </Button>
+                  )}
+                </div>
+              </div>
             ))}
           </div>
         </div>
