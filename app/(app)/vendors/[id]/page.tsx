@@ -154,18 +154,18 @@ function MobileInvoiceRow({ row }: { row: VendorInvoiceRow }) {
       {open && (
         <div className="px-4 pb-3 space-y-1.5 text-sm">
           <div className="flex justify-between">
-            <span className="text-slate-500">Due date</span>
+            <span className="text-slate-500">Termin płatności</span>
             <span>{fmt(row.due_date)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-slate-500">Open flags</span>
+            <span className="text-slate-500">Flagi ryzyka</span>
             <span className={row.open_flag_count > 0 ? 'text-amber-600 font-medium' : 'text-slate-400'}>
               {row.open_flag_count > 0 ? `${row.open_flag_count} open` : '—'}
             </span>
           </div>
           <Link href={`/invoice/${row.id}`} className="flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline text-xs mt-1">
             <ExternalLink className="w-3 h-3" />
-            View details
+            Zobacz szczegóły
           </Link>
         </div>
       )}
@@ -274,12 +274,12 @@ function EditVendorDialog({
       </DialogTrigger>
       <DialogContent className="flex max-h-[90vh] flex-col gap-4 overflow-hidden sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Edit Vendor</DialogTitle>
-          <DialogDescription>Update vendor details. Changes are recorded in the audit log.</DialogDescription>
+          <DialogTitle>Edytuj dostawcę</DialogTitle>
+          <DialogDescription>Zaktualizuj dane dostawcy. Zmiany są rejestrowane w dzienniku audytu.</DialogDescription>
         </DialogHeader>
         <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto px-1 py-2 sm:grid-cols-2">
           <div className="sm:col-span-2 space-y-1.5">
-            <Label>Vendor Name</Label>
+            <Label>Nazwa</Label>
             <Input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
           </div>
           <div className="space-y-1.5">
@@ -295,11 +295,11 @@ function EditVendorDialog({
             <CeidgLookupStatus nip={form.nip.trim()} lookupState={lookupState} status={ceidgStatus} onLookup={ceidg.lookup} />
           </div>
           <div className="space-y-1.5">
-            <Label>Category</Label>
+            <Label>Kategoria</Label>
             <Input value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))} />
           </div>
           <div className="space-y-1.5">
-            <Label>Contact Email</Label>
+            <Label>Email</Label>
             <Input type="email" value={form.contact_email} onChange={(e) => setForm((f) => ({ ...f, contact_email: e.target.value }))} />
           </div>
           <div className="space-y-1.5">
@@ -307,42 +307,42 @@ function EditVendorDialog({
             <Select value={form.status} onValueChange={(v) => setForm((f) => ({ ...f, status: v as VendorFull['status'] }))}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="inactive">Inactive</SelectItem>
-                <SelectItem value="under_review">Under Review</SelectItem>
+                <SelectItem value="active">Aktywny</SelectItem>
+                <SelectItem value="inactive">Nieaktywny</SelectItem>
+                <SelectItem value="under_review">W trakcie weryfikacji</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="sm:col-span-2 space-y-1.5">
-            <Label>Street</Label>
+            <Label>Ulica</Label>
             <Input value={form.address_street} onChange={(e) => setForm((f) => ({ ...f, address_street: e.target.value }))} />
           </div>
           <div className="space-y-1.5">
-            <Label>Building No.</Label>
+            <Label>Nr budynku</Label>
             <Input value={form.building_number} onChange={(e) => setForm((f) => ({ ...f, building_number: e.target.value }))} />
           </div>
           <div className="space-y-1.5">
-            <Label>Apartment No.</Label>
+            <Label>Nr lokalu</Label>
             <Input value={form.apartment_number} onChange={(e) => setForm((f) => ({ ...f, apartment_number: e.target.value }))} />
           </div>
           <div className="space-y-1.5">
-            <Label>Postal Code</Label>
+            <Label>Kod pocztowy</Label>
             <Input value={form.address_zip} onChange={(e) => setForm((f) => ({ ...f, address_zip: e.target.value }))} placeholder="00-001" />
           </div>
           <div className="space-y-1.5">
-            <Label>City</Label>
+            <Label>Miasto</Label>
             <Input value={form.address_city} onChange={(e) => setForm((f) => ({ ...f, address_city: e.target.value }))} />
           </div>
           <div className="space-y-1.5">
-            <Label>Phone</Label>
+            <Label>Telefon</Label>
             <Input value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} />
           </div>
           <div className="space-y-1.5">
-            <Label>Website</Label>
+            <Label>Adres www</Label>
             <Input value={form.website} onChange={(e) => setForm((f) => ({ ...f, website: e.target.value }))} placeholder="https://" />
           </div>
           <div className="sm:col-span-2 space-y-1.5">
-            <Label>Notes</Label>
+            <Label>Notatki</Label>
             <Textarea value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} rows={3} placeholder="Internal notes..." />
           </div>
           <VendorBankAccountsEditor
@@ -390,30 +390,31 @@ function MergeVendorDialog({ onMerge }: { onMerge: (sourceId: string) => Promise
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-2 h-9 text-slate-600 dark:text-slate-400">
           <GitMerge className="w-4 h-4" />
-          Merge Vendor
+         Scal dostawców
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Merge Vendor</DialogTitle>
+          <DialogTitle>Scal dostawców
+</DialogTitle>
           <DialogDescription>
-            Move all invoices from another vendor into this one. The source vendor will keep its record but have no invoices. Requires admin role.
+            Przenieś wszystkie faktury od innego dostawcy do tego dostawcy. Dostawca źródłowy pozostanie w systemie, ale nie będzie miał przypisanych żadnych faktur. Wymaga uprawnień administratora.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-2">
           <div className="space-y-1.5">
-            <Label>Source Vendor ID</Label>
+            <Label>Identyfikator dostawcy źródłowego</Label>
             <Input
               value={sourceId}
               onChange={(e) => setSourceId(e.target.value)}
               placeholder="Paste the vendor UUID to merge from"
               className="font-mono text-sm"
             />
-            <p className="text-xs text-slate-500">All invoices from this vendor will be reassigned to the current vendor.</p>
+            <p className="text-xs text-slate-500">Wszystkie faktury od tego dostawcy zostaną przypisane do bieżącego dostawcy.</p>
           </div>
           <div className="rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-800/50 dark:bg-amber-950/20 p-3 flex gap-2 text-xs text-amber-700 dark:text-amber-400">
             <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
-            This action is recorded in the audit log and cannot be undone automatically.
+            Działanie to zostaje odnotowane w dzienniku audytu i nie można go automatycznie cofnąć.
           </div>
         </div>
         <DialogFooter>
@@ -602,7 +603,7 @@ export default function VendorProfilePage() {
         </div>
         <Button variant="outline" onClick={() => router.push('/vendors')} className="gap-2">
           <ArrowLeft className="w-4 h-4" />
-          Back to Vendors
+          Powrót do dostawców
         </Button>
       </div>
     );
@@ -633,11 +634,11 @@ export default function VendorProfilePage() {
                 onClick={() => router.push('/vendors')}
               >
                 <ArrowLeft className="w-4 h-4" />
-                Back
+                Cofnij
               </Button>
               <Separator orientation="vertical" className="h-4" />
               <Link href="/vendors" className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
-                Vendors
+                Dostawcy
               </Link>
               <ChevronRight className="w-3 h-3 text-slate-300" />
               <span className="text-xs text-slate-600 dark:text-slate-300 font-medium truncate max-w-xs">
@@ -681,7 +682,7 @@ export default function VendorProfilePage() {
                     <a href={`mailto:${vendor.contact_email}`}>
                       <Button variant="outline" size="sm" className="gap-2 h-9">
                         <Mail className="w-4 h-4" />
-                        Message
+                        Wiadomość
                       </Button>
                     </a>
                   )}
@@ -693,7 +694,7 @@ export default function VendorProfilePage() {
                     disabled={exporting}
                   >
                     {exporting ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-                    Export CSV
+                    Eksport CSV
                   </Button>
                   <EditVendorDialog
                     vendor={vendor}
@@ -781,7 +782,7 @@ export default function VendorProfilePage() {
                   <Card className="border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
                     <CardHeader className="pb-1">
                       <CardTitle className="text-sm font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                        Vendor Details
+                        Szczegóły dostawcy
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -808,7 +809,7 @@ export default function VendorProfilePage() {
                       {/* CEIDG status + verification */}
                       <div className="py-2.5">
                         <div className="flex items-center justify-between gap-4">
-                          <span className="text-sm text-slate-500 dark:text-slate-400 flex-shrink-0 w-28">CEIDG Status</span>
+                          <span className="text-sm text-slate-500 dark:text-slate-400 flex-shrink-0 w-28">Status CEIDG </span>
                           <div className="flex items-center gap-2">
                             {vendor.ceidg_status ? (
                               <Badge variant="outline" className={cn('text-xs capitalize', CEIDG_BADGE[vendor.ceidg_status])}>
@@ -833,11 +834,11 @@ export default function VendorProfilePage() {
                         </div>
                         <div className="mt-1 text-right text-xs">
                           {!vendor.nip ? (
-                            <p className="text-slate-400">Add a NIP to verify the status in CEIDG.</p>
+                            <p className="text-slate-400">Dodaj numer NIP, aby zweryfikować status w CEIDG.</p>
                           ) : (
                             <>
                               {vendor.ceidg_checked_at && (
-                                <p className="text-slate-400">Last checked: {fmt(vendor.ceidg_checked_at)}</p>
+                                <p className="text-slate-400">Ostatnio sprawdzono: {fmt(vendor.ceidg_checked_at)}</p>
                               )}
                               {ceidg.state.phase === 'error' && (
                                 <p className="text-red-600 dark:text-red-400" role="alert">{ceidg.state.message}</p>
@@ -853,12 +854,12 @@ export default function VendorProfilePage() {
                   <Card className="border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
                     <CardHeader className="pb-1">
                       <CardTitle className="text-sm font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                        Bank Accounts
+                        Rachunki bankowe
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
                       {bankAccounts.length === 0 ? (
-                        <p className="text-sm text-slate-400 py-1">No bank accounts found</p>
+                        <p className="text-sm text-slate-400 py-1">Nie znaleziono rachunków bankowych</p>
                       ) : (
                         <div className="space-y-3">
                           {bankAccounts.map((acc: VendorBankAccount) => (
@@ -876,16 +877,16 @@ export default function VendorProfilePage() {
                               </div>
                               <div className="flex items-center justify-between gap-2">
                                 <div className="text-xs text-slate-400">
-                                  Added {fmt(acc.created_at)}
+                                  W dodatku {fmt(acc.created_at)}
                                 </div>
                                 {acc.verified_on_white_list ? (
                                   <Badge variant="outline" className="text-[10px] bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800 gap-1">
                                     <ShieldCheck className="w-3 h-3" />
-                                    White List verified
+                                    Zweryfikowano na białej liście
                                   </Badge>
                                 ) : (
                                   <Badge variant="outline" className="text-[10px] text-slate-500 border-slate-200 dark:border-slate-700 gap-1">
-                                    Not verified
+                                    Niezweryfikowane
                                   </Badge>
                                 )}
                               </div>
@@ -905,11 +906,11 @@ export default function VendorProfilePage() {
                                   {verifyingAccountId === acc.id
                                     ? <RefreshCw className="w-3 h-3 animate-spin" />
                                     : <ShieldCheck className="w-3 h-3" />}
-                                  Verify
+                                  Zweryfikuj
                                 </Button>
                               </div>
                               {!vendor.nip ? (
-                                <p className="text-xs text-slate-400">Add a NIP to verify this account on the White List.</p>
+                                <p className="text-xs text-slate-400">Dodaj numer NIP, aby zweryfikować to konto na białej liście.</p>
                               ) : whiteListErrors[acc.id] ? (
                                 <p className="text-xs text-red-600 dark:text-red-400" role="alert">{whiteListErrors[acc.id]}</p>
                               ) : null}
@@ -925,7 +926,7 @@ export default function VendorProfilePage() {
                     <Card className="border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
                       <CardHeader className="pb-1">
                         <CardTitle className="text-sm font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                          Notes
+                          Notatki
                         </CardTitle>
                       </CardHeader>
                       <CardContent>
@@ -938,7 +939,7 @@ export default function VendorProfilePage() {
                   <Card className="border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
                     <CardHeader className="pb-1">
                       <CardTitle className="text-sm font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                        Actions
+                        Działania
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-2 pt-2">
@@ -966,7 +967,7 @@ export default function VendorProfilePage() {
                         disabled={exporting}
                       >
                         {exporting ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-                        Export Invoices CSV
+                        Eksport faktur do pliku CSV
                       </Button>
                     </CardContent>
                   </Card>
@@ -993,9 +994,9 @@ export default function VendorProfilePage() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="day">Daily</SelectItem>
-                          <SelectItem value="week">Weekly</SelectItem>
-                          <SelectItem value="month">Monthly</SelectItem>
+                          <SelectItem value="day">Dzień</SelectItem>
+                          <SelectItem value="week">Tydzień</SelectItem>
+                          <SelectItem value="month">Miesiąc</SelectItem>
                         </SelectContent>
                       </Select>
                       <button
@@ -1017,8 +1018,8 @@ export default function VendorProfilePage() {
                     ) : !trendData?.series.length ? (
                       <div className="h-48 flex flex-col items-center justify-center gap-2 text-slate-400">
                         <TrendingUp className="w-8 h-8 text-slate-200" />
-                        <p className="text-sm">No trend data yet</p>
-                        <p className="text-xs">Upload invoices for this vendor to see risk trends.</p>
+                        <p className="text-sm">Brak danych o poziomach ryzyka</p>
+                        <p className="text-xs">Prześlij faktury od tego dostawcy, aby zobaczyć poziomy ryzyka.</p>
                       </div>
                     ) : (
                       <ResponsiveContainer width="100%" height={220}>
@@ -1070,7 +1071,7 @@ export default function VendorProfilePage() {
                   <div className="flex items-center justify-between gap-2">
                     <CardTitle className="text-base flex items-center gap-2">
                       <FileText className="w-4 h-4 text-slate-500" />
-                      Invoices
+                      Faktury
                       {invoicesData && (
                         <span className="text-xs font-normal text-slate-400">({invoicesData.totalCount})</span>
                       )}
@@ -1145,7 +1146,7 @@ export default function VendorProfilePage() {
                           <td colSpan={6} className="px-4 py-12 text-center">
                             <div className="flex flex-col items-center gap-2 text-slate-400">
                               <FileText className="w-8 h-8 text-slate-200" />
-                              <p className="text-sm">No invoices found</p>
+                              <p className="text-sm">Nie znaleziono faktur</p>
                             </div>
                           </td>
                         </tr>
@@ -1178,7 +1179,7 @@ export default function VendorProfilePage() {
                                         <span className="text-slate-300">{f.message}</span>
                                       </div>
                                     ))}
-                                    {row.flags.length > 4 && <p className="text-xs text-slate-400">+{row.flags.length - 4} more</p>}
+                                    {row.flags.length > 4 && <p className="text-xs text-slate-400">+{row.flags.length - 4} więcej</p>}
                                   </TooltipContent>
                                 </Tooltip>
                               ) : (
@@ -1193,7 +1194,7 @@ export default function VendorProfilePage() {
                                       <ExternalLink className="w-3.5 h-3.5" />
                                     </Link>
                                   </TooltipTrigger>
-                                  <TooltipContent>View invoice</TooltipContent>
+                                  <TooltipContent>Zobacz fakturę</TooltipContent>
                                 </Tooltip>
                               </div>
                             </td>
@@ -1213,7 +1214,7 @@ export default function VendorProfilePage() {
                       ))}
                     </div>
                   ) : !invoicesData?.rows.length ? (
-                    <div className="py-10 text-center text-slate-400 text-sm">No invoices found</div>
+                    <div className="py-10 text-center text-slate-400 text-sm">Nie znaleziono faktur</div>
                   ) : (
                     invoicesData.rows.map((row) => <MobileInvoiceRow key={row.id} row={row} />)
                   )}
@@ -1258,7 +1259,7 @@ export default function VendorProfilePage() {
                       </Button>
                     </div>
                     <span className="text-xs text-slate-400">
-                      Page {invoiceFilters.page ?? 1} of {totalPages}
+                      Strona {invoiceFilters.page ?? 1} of {totalPages}
                     </span>
                   </div>
                 )}

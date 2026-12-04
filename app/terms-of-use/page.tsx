@@ -466,8 +466,8 @@ export default function TermsOfUsePage() {
                   <strong> podmiot przetwarzający</strong> na polecenie Użytkownika (który jest
                   administratorem tych danych), na podstawie odrębnej umowy powierzenia przetwarzania
                   danych (DPA), dostępnej na żądanie pod adresem{' '}
-                  <a href="mailto:privacy@riskguard.pl" className="text-blue-600 dark:text-blue-400 hover:underline">
-                    privacy@riskguard.pl
+                  <a href="mailto:kontakt@bezpiecznefaktury.pl" className="text-blue-600 dark:text-blue-400 hover:underline">
+                    kontakt@bezpiecznefaktury.pl
                   </a>.
                 </li>
                 <li>
@@ -634,7 +634,7 @@ export default function TermsOfUsePage() {
             <span className="font-bold text-slate-900 dark:text-white">BezpieczneFaktury</span>
           </Link>
           <p className="text-sm text-slate-400 dark:text-slate-500">
-            &copy; {new Date().getFullYear()} RiskGuard. Wszelkie prawa zastrzeżone.
+            &copy; {new Date().getFullYear()} BezpieczneFaktury. Wszelkie prawa zastrzeżone.
           </p>
           <div className="flex gap-5 text-sm text-slate-400 dark:text-slate-500">
             <Link href="/privacy-policy" className="hover:text-slate-700 dark:hover:text-slate-300 transition-colors">

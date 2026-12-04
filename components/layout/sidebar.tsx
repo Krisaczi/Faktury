@@ -66,7 +66,7 @@ export function Sidebar() {
           </div>
           {!collapsed && (
             <span className="text-white font-bold text-lg tracking-tight">
-              RiskGuard
+              BezpieczneFaktury
             </span>
           )}
         </div>
