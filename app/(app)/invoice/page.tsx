@@ -51,13 +51,21 @@ const riskStyles: Record<string, string> = {
   low:      'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800',
 };
 
+const RISK_LEVEL_LABEL: Record<string, string> = {
+  critical: 'Krytyczny',
+  high:     'Wysoki',
+  medium:   'Średni',
+  low:      'Niski',
+  info:     'Informacja',
+};
+
 function RiskBadge({ level }: { level: string | null }) {
   if (!level) return (
     <Badge variant="outline" className="text-slate-400 border-slate-200 dark:border-slate-700 text-xs">—</Badge>
   );
   return (
-    <Badge variant="outline" className={cn('capitalize text-xs font-medium', riskStyles[level] ?? '')}>
-      {level}
+    <Badge variant="outline" className={cn('text-xs font-medium', riskStyles[level] ?? '')}>
+      {RISK_LEVEL_LABEL[level] ?? level}
     </Badge>
   );
 }

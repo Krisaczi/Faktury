@@ -57,6 +57,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { InlineLoader, ValidatingOverlay } from '@/components/ui/skeleton-loaders';
 
 // ─── Risk badge ────────────────────────────────────────────────────────────────
+const RISK_LEVEL_LABEL: Record<string, string> = {
+  critical: 'Krytyczny',
+  high:     'Wysoki',
+  medium:   'Średni',
+  low:      'Niski',
+  info:     'Informacja',
+};
+
 function RiskBadge({ level }: { level: RiskReportRow['overall_risk'] }) {
   if (!level) {
     return (
@@ -70,8 +78,8 @@ function RiskBadge({ level }: { level: RiskReportRow['overall_risk'] }) {
     critical: 'bg-red-200    text-red-800    border-red-300    dark:bg-red-900/50    dark:text-red-300    dark:border-red-700',
   };
   return (
-    <Badge variant="outline" className={cn('capitalize font-semibold text-xs', styles[level] ?? styles.low)}>
-      {level}
+    <Badge variant="outline" className={cn('font-semibold text-xs', styles[level] ?? styles.low)}>
+      {RISK_LEVEL_LABEL[level] ?? level}
     </Badge>
   );
 }
@@ -98,8 +106,8 @@ function FlagsCell({ count, flags }: { count: number; flags: RiskFlag[] }) {
         <TooltipContent side="left" className="max-w-xs p-2 space-y-1.5">
           {flags.slice(0, 5).map((f, i) => (
             <div key={i} className="flex items-start gap-2 text-xs">
-              <span className={cn('font-semibold capitalize shrink-0', severityColor[f.severity] ?? 'text-slate-500')}>
-                {f.severity}
+              <span className={cn('font-semibold shrink-0', severityColor[f.severity] ?? 'text-slate-500')}>
+                {RISK_LEVEL_LABEL[f.severity] ?? f.severity}
               </span>
               <span className="text-slate-600 dark:text-slate-300 leading-snug">{f.message}</span>
             </div>
@@ -387,7 +395,7 @@ export default function RiskReportPage() {
                 <SelectContent>
                   <SelectItem value="all">Wszystkie poziomy</SelectItem>
                   {['high', 'medium', 'low', 'critical'].map((r) => (
-                    <SelectItem key={r} value={r} className="capitalize">{r}</SelectItem>
+                    <SelectItem key={r} value={r}>{RISK_LEVEL_LABEL[r] ?? r}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
