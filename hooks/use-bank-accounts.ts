@@ -83,7 +83,7 @@ export function useCompanyBankAccounts() {
     const result = await apiRequest<{ account: BankAccountRow }>(
       `/api/company/bank-accounts/${id}`,
       'PATCH',
-      { action: 'verify' },
+      { action: 'zweryfikuj' },
     );
     await mutate();
     return result.account;

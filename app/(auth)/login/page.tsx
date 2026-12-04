@@ -58,21 +58,21 @@ function LoginForm() {
 
     if (error) {
       if (
-        error.message.includes('Invalid login credentials') ||
+        error.message.includes('Nieprawidłowe dane logowania') ||
         error.message.includes('invalid_credentials') ||
         error.status === 400
       ) {
-        setServerError('Invalid email or password. Please try again.');
-      } else if (error.message.includes('Email not confirmed')) {
-        setServerError('Please verify your email address before signing in.');
+        setServerError('Nieprawidłowy adres e-mail lub hasło. Spróbuj ponownie.');
+      } else if (error.message.includes('Adres e-mail nie został potwierdzony')) {
+        setServerError('Przed zalogowaniem się zweryfikuj swój adres e-mail.');
       } else {
-        setServerError(error.message || 'Sign in failed. Please try again.');
+        setServerError(error.message || 'Logowanie nie powiodło się. Spróbuj ponownie..');
       }
       return;
     }
 
     if (!authData.session) {
-      setServerError('Sign in failed. Please try again.');
+      setServerError('Logowanie nie powiodło się. Spróbuj ponownie..');
       return;
     }
 

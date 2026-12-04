@@ -132,6 +132,13 @@ function companyAddress(c: InvoiceCompany | null | undefined): string | null {
 
 // ─── Risk badge ───────────────────────────────────────────────────────────────
 
+const RISK_LEVEL_LABEL: Record<string, string> = {
+  low:      'Niski',
+  medium:   'Średni',
+  high:     'Wysoki',
+  critical: 'Krytyczny',
+};
+
 function RiskBadge({ level }: { level: string | null | undefined }) {
   if (!level) return <Badge variant="outline" className="text-slate-400 border-slate-200 dark:border-slate-700 text-xs">—</Badge>;
   const styles: Record<string, string> = {
@@ -141,8 +148,8 @@ function RiskBadge({ level }: { level: string | null | undefined }) {
     low:      'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800',
   };
   return (
-    <Badge variant="outline" className={cn('capitalize font-semibold text-xs', styles[level] ?? '')}>
-      {level}
+    <Badge variant="outline" className={cn('font-semibold text-xs', styles[level] ?? '')}>
+      {RISK_LEVEL_LABEL[level] ?? level}
     </Badge>
   );
 }
@@ -158,13 +165,20 @@ function SeverityBadge({ severity }: { severity: InvoiceFlag['severity'] }) {
     info:     'bg-slate-100  text-slate-600  border-slate-200  dark:bg-slate-800     dark:text-slate-400',
   };
   return (
-    <Badge variant="outline" className={cn('capitalize text-xs font-medium', styles[severity] ?? '')}>
+    <Badge variant="outline" className={cn('text-xs font-medium', styles[severity] ?? '')}>
       {SEVERITY_LABEL[severity] ?? severity}
     </Badge>
   );
 }
 
 // ─── Flag status icon ─────────────────────────────────────────────────────────
+
+const FLAG_STATUS_LABEL: Record<InvoiceFlag['status'], string> = {
+  open:         'Otwarta',
+  acknowledged: 'Uznana',
+  dismissed:    'Odrzucona',
+  escalated:    'Eskalowana',
+};
 
 function FlagStatusIcon({ status }: { status: InvoiceFlag['status'] }) {
   if (status === 'acknowledged') return <Check className="w-3.5 h-3.5 text-emerald-500" />;
@@ -282,8 +296,8 @@ function AddFlagDialog({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const trimmed = message.trim();
-    if (!trimmed) { setErr('Message is required'); return; }
-    if (trimmed.length > 500) { setErr('Message must be under 500 characters'); return; }
+    if (!trimmed) { setErr('Wiadomość jest wymagana'); return; }
+    if (trimmed.length > 500) { setErr('Wiadomość musi mieć mniej niż 500 znaków'); return; }
     setErr('');
     setSubmitting(true);
     try {
@@ -293,7 +307,7 @@ function AddFlagDialog({
       setType('manual');
       setSeverity('medium');
     } catch {
-      setErr('Failed to add flag. Please try again.');
+      setErr('Nie udało się dodać flagi. Spróbuj ponownie.');
     } finally {
       setSubmitting(false);
     }
@@ -380,7 +394,7 @@ function AddFlagDialog({
             >
               {submitting
                 ? <><RefreshCw className="w-3.5 h-3.5 animate-spin mr-1.5" />Dodawanie…</>
-                : 'Add Flag'}
+                : 'Dodaj flagę'}
             </Button>
           </DialogFooter>
         </form>
@@ -499,7 +513,7 @@ function FlagCard({
         className="w-full flex items-center gap-3 px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg"
         onClick={() => setExpanded(!expanded)}
         aria-expanded={expanded}
-        aria-label={`${flag.status} flag: ${flag.message}`}
+        aria-label={`${FLAG_STATUS_LABEL[flag.status] ?? flag.status} flaga: ${flag.message}`}
       >
         <FlagStatusIcon status={flag.status} />
         <SeverityBadge severity={flag.severity} />
@@ -522,7 +536,7 @@ function FlagCard({
             </div>
             <div>
               <span className="font-medium text-slate-600 dark:text-slate-300">Status: </span>
-              <span className="capitalize">{flag.status}</span>
+              {FLAG_STATUS_LABEL[flag.status] ?? flag.status}
             </div>
             <div>
               <span className="font-medium text-slate-600 dark:text-slate-300">Utworzono: </span>
@@ -1210,15 +1224,15 @@ export default function InvoiceDetailPage() {
                   </p>
                   <p className="text-sm text-red-700 dark:text-red-400 mt-1">
                     {invoice?.white_list_status === 'INVALID'
-                      ? 'The bank account indicated on this invoice could not be verified on the Polish VAT White List.'
-                      : 'The vendor could not be found on the Polish VAT White List. Bank account cannot be verified.'}
+                      ? 'Rachunku bankowego wskazanego na niniejszej fakturze nie udało się zweryfikować w polskim wykazie podatników VAT.'
+                      : 'Dostawcy nie znaleziono na białej liście podatników VAT. Rachunku bankowego nie można zweryfikować.'}
                   </p>
                   <div className="mt-2 text-xs text-red-600 dark:text-red-500 space-y-0.5">
-                    <p><span className="font-semibold">Bank Account:</span> {formatIBAN(invoice?.white_list_bank_account ?? invoice?.bank_account_number ?? invoice?.bank_account) ?? '—'}</p>
-                    <p><span className="font-semibold">Vendor:</span> {vendor?.name ?? invoice?.seller_nip ?? '—'}</p>
+                    <p><span className="font-semibold">Numer konta:</span> {formatIBAN(invoice?.white_list_bank_account ?? invoice?.bank_account_number ?? invoice?.bank_account) ?? '—'}</p>
+                    <p><span className="font-semibold">Dostawca:</span> {vendor?.name ?? invoice?.seller_nip ?? '—'}</p>
                   </div>
                   <p className="text-xs text-red-600 dark:text-red-500 mt-2 italic">
-                    Please verify before making payment.
+                    Zweryfikuj przed dokonaniem płatności.
                   </p>
                 </div>
               </div>

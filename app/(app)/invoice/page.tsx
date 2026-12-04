@@ -346,7 +346,7 @@ export default function InvoicesPage() {
                 value={riskLevel || 'all'}
                 onValueChange={(v) => { setRisk(v === 'all' ? '' : v); setPage(1); }}
               >
-                <SelectTrigger className="h-9"><SelectValue placeholder="All risk levels" /></SelectTrigger>
+                <SelectTrigger className="h-9"><SelectValue placeholder="Poziomy ryzyka" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Wszystkie poziomy ryzyka</SelectItem>
                   <SelectItem value="critical">Krytyczne</SelectItem>

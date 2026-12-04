@@ -27,22 +27,22 @@ const BANK_ACCOUNT_RULE = 'supplier_bank_account_changed';
 
 const SEVERITY_STYLES: Record<Severity, { label: string; dot: string; badge: string }> = {
   critical: {
-    label: 'Critical',
+    label: 'Krytyczny',
     dot: 'bg-red-500',
     badge: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900',
   },
   high: {
-    label: 'High',
+    label: 'Wysoki',
     dot: 'bg-orange-500',
     badge: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-900',
   },
   medium: {
-    label: 'Medium',
+    label: 'Średni',
     dot: 'bg-amber-400',
     badge: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900',
   },
   low: {
-    label: 'Low',
+    label: 'Niski',
     dot: 'bg-emerald-500',
     badge: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900',
   },
@@ -93,7 +93,7 @@ export function RiskFindingsCard({ invoiceId }: { invoiceId: string }) {
         {findings === null && !error && (
           <div className="flex items-center gap-2 py-4 text-sm text-slate-500 dark:text-slate-400">
             <Loader2 className="w-4 h-4 animate-spin" />
-            Loading...
+            Loading…
           </div>
         )}
 
@@ -104,7 +104,7 @@ export function RiskFindingsCard({ invoiceId }: { invoiceId: string }) {
         {findings && findings.length === 0 && (
           <div className="flex items-center gap-2 py-4 text-sm text-emerald-700 dark:text-emerald-400">
             <CheckCircle2 className="w-4 h-4" />
-No risks detected for this invoice.
+Nie wykryto ryzyka dla tej faktury.
           </div>
         )}
 

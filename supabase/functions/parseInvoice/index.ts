@@ -371,7 +371,7 @@ function extractPdfText(buffer: Uint8Array): string {
 function parsePdf(buffer: Uint8Array): ParseResult {
   const text = extractPdfText(buffer);
   if (!text.trim()) {
-    return { invoices: [], errors: [{ message: "No extractable text found in PDF (may be scanned/image-only)" }] };
+    return { invoices: [], errors: [{ message: "W pliku PDF nie znaleziono tekstu, który można wyodrębnić (może to być skan lub dokument składający się wyłącznie z obrazów)" }] };
   }
 
   // Heuristic field extraction from free text
@@ -444,16 +444,16 @@ function generateRiskFlags(inv: ParsedInvoice): RiskFlag[] {
   const flags: RiskFlag[] = [];
 
   if (!inv.sellerNip && !inv.vendorNip) {
-    flags.push({ flag_type: "missing_seller_nip", severity: "medium", message: "Seller NIP not found in document" });
+    flags.push({ flag_type: "missing_seller_nip", severity: "medium", message: "W dokumencie nie znaleziono numeru NIP sprzedawcy" });
   }
   if (!inv.bankAccount) {
-    flags.push({ flag_type: "missing_bank_account", severity: "medium", message: "Bank account not present in invoice" });
+    flags.push({ flag_type: "missing_bank_account", severity: "medium", message: "Brak numeru rachunku bankowego na fakturze" });
   }
   if (!inv.invoiceNumber) {
-    flags.push({ flag_type: "missing_invoice_number", severity: "low", message: "Invoice number could not be extracted" });
+    flags.push({ flag_type: "missing_invoice_number", severity: "low", message: "Nie udało się wyodrębnić numeru faktury" });
   }
   if (!inv.dueDate) {
-    flags.push({ flag_type: "missing_due_date", severity: "info", message: "Payment due date not specified" });
+    flags.push({ flag_type: "missing_due_date", severity: "info", message: "Termin płatności nie został określony" });
   }
   if (inv.totalAmount && inv.totalAmount > 50_000) {
     flags.push({
@@ -490,7 +490,7 @@ Deno.serve(async (req: Request) => {
     // ── Auth: verify caller JWT ───────────────────────────────────────────────
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      return new Response(JSON.stringify({ error: "Nieautoryzowany" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -506,7 +506,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: { user }, error: authError } = await anonClient.auth.getUser();
     if (authError || !user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      return new Response(JSON.stringify({ error: "Nieautoryzowany" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -526,7 +526,7 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
 
     if (!userRecord?.company_id) {
-      return new Response(JSON.stringify({ error: "User has no associated company" }), {
+      return new Response(JSON.stringify({ error: "Użytkownik nie jest przypisany do żadnej firmy" }), {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -554,7 +554,7 @@ Deno.serve(async (req: Request) => {
         .maybeSingle();
 
       if (!session) {
-        return new Response(JSON.stringify({ error: "Upload session not found or access denied" }), {
+        return new Response(JSON.stringify({ error: "Nie znaleziono sesji przesyłania lub odmówiono dostępu" }), {
           status: 403,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
@@ -774,7 +774,7 @@ Deno.serve(async (req: Request) => {
           flags.push({
             flag_type: "duplicate_invoice_date",
             severity: "high",
-            message: `Duplicate invoice detected based on creation date — a earlier copy already exists for vendor ${vendorLabel}.`,
+            message: `Wykryto zduplikowaną fakturę na podstawie daty utworzenia — dla tego dostawcy istnieje już wcześniejsza kopia ${vendorLabel}.`,
           });
         }
         let flagsCreated = 0;

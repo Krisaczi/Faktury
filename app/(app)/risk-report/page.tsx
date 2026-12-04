@@ -278,7 +278,7 @@ export default function RiskReportPage() {
           >
             {exporting
               ? <><InlineLoader size="sm" className="mr-2 text-slate-500" />Eksport…</>
-              : <><Download className="w-4 h-4 mr-2" />Eksportyj CSV</>}
+              : <><Download className="w-4 h-4 mr-2" />Eksportuj CSV</>}
           </Button>
         </PageHeader>
 

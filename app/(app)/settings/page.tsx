@@ -910,7 +910,7 @@ export default function SettingsPage() {
       .update({ full_name: fullName }).eq('id', user!.id);
     setProfileSaving(false);
     if (error) {
-      setProfileError('Failed to save profile.');
+      setProfileError('Nie udało się zapisać profilu.');
     } else {
       setProfileSaved(true);
       setTimeout(() => setProfileSaved(false), 3000);
@@ -986,7 +986,7 @@ export default function SettingsPage() {
                 )}
                 <div className="space-y-1.5">
                   <Label htmlFor="fullName">Imię i Nazwisko</Label>
-                  <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Your full name" />
+                  <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Imię i naziwsko" />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="email">Email</Label>
@@ -994,7 +994,7 @@ export default function SettingsPage() {
                   <p className="text-xs text-slate-400">Tutaj nie można zmienić adresu e-mail.</p>
                 </div>
                 <Button className="bg-blue-600 hover:bg-blue-700 text-white" size="sm" onClick={handleProfileSave} disabled={profileSaving}>
-                  {profileSaving ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Zapisywanie…</> : 'Save Profile'}
+                  {profileSaving ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Zapisywanie…</> : 'Zapisz profil'}
                 </Button>
               </CardContent>
             </Card>

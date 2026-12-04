@@ -72,6 +72,12 @@ function activityIcon(kind: ActivityItem['kind']) {
   return Upload;
 }
 
+const ACTIVITY_KIND_LABEL: Record<ActivityItem['kind'], string> = {
+  invoice: 'Faktura',
+  flag:    'Flaga ryzyka',
+  upload:  'Wgrany plik',
+};
+
 function activityColor(kind: ActivityItem['kind']) {
   if (kind === 'invoice') return 'text-blue-500';
   if (kind === 'flag')    return 'text-red-500';
@@ -360,7 +366,7 @@ export function DashboardClient({ firstName, companyName, currency }: Props) {
               <div className="flex items-center justify-between">
                 <div>
                   <CardTitle className="text-base font-semibold text-slate-900 dark:text-white">
-                    Ostatnia aktywność
+                    Ostatnie aktywności
                   </CardTitle>
                   <CardDescription className="mt-0.5">
                     Najnowsze faktury, flagi i wczytane faktury
@@ -403,9 +409,9 @@ export function DashboardClient({ firstName, companyName, currency }: Props) {
                           <HStack gap="2" className="mt-0.5">
                             <Badge
                               variant="outline"
-                              className="text-[10px] py-0 px-1.5 h-4 capitalize border-slate-200 dark:border-slate-700 text-slate-500"
+                              className="text-[10px] py-0 px-1.5 h-4 border-slate-200 dark:border-slate-700 text-slate-500"
                             >
-                              {item.kind}
+                              {ACTIVITY_KIND_LABEL[item.kind] ?? item.kind}
                             </Badge>
                             <p className="text-xs text-slate-400 dark:text-slate-500">
                               {format(parseISO(item.created_at), 'MMM d, HH:mm')}

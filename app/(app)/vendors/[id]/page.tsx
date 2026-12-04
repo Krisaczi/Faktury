@@ -79,6 +79,11 @@ function fmt(date: string | null | undefined) {
   try { return format(parseISO(date), 'MMM d, yyyy'); } catch { return date; }
 }
 
+function fmtDateTime(date: string | null | undefined) {
+  if (!date) return '—';
+  try { return format(parseISO(date), 'dd-MM-yyyy HH:mm'); } catch { return date; }
+}
+
 function fmtCurrency(amount: number | null | undefined, currency = 'PLN') {
   if (amount == null) return '—';
   return new Intl.NumberFormat('pl-PL', { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount);
@@ -838,7 +843,7 @@ export default function VendorProfilePage() {
                           ) : (
                             <>
                               {vendor.ceidg_checked_at && (
-                                <p className="text-slate-400">Ostatnio sprawdzono: {fmt(vendor.ceidg_checked_at)}</p>
+                                <p className="text-slate-400">Ostatnio sprawdzono: {fmtDateTime(vendor.ceidg_checked_at)}</p>
                               )}
                               {ceidg.state.phase === 'error' && (
                                 <p className="text-red-600 dark:text-red-400" role="alert">{ceidg.state.message}</p>
