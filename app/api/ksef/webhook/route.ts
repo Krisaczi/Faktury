@@ -91,6 +91,7 @@ export async function POST(req: NextRequest) {
   }
   if (ksefStatus === 'accepted') {
     updateFields.ksef_submitted_at = nowIso;
+    updateFields.ksef_accepted_at = nowIso;
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -111,6 +112,7 @@ export async function POST(req: NextRequest) {
         ksef_number:     ksefNumber ?? null,
         ksef_response:   payload,
         ksef_submitted_at: ksefStatus === 'accepted' ? nowIso : null,
+        ksef_accepted_at:  ksefStatus === 'accepted' ? nowIso : null,
       })
       .eq('id', invoiceId);
   }

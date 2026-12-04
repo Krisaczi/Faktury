@@ -7,11 +7,11 @@
     },
     "ksefRetryWorker": {
       "hasChanged": false,
-      "hash": "d930a6e30eda0a8236cabb32240a06c28f7317846c56882bf2cc20dc882a037e"
+      "hash": "97cd404ced963f59ea448d0de7c4d0750cc8c405faa62013fbec29b5e340f2f8"
     },
     "parseInvoice": {
       "hasChanged": false,
-      "hash": "d96f1679a6b7f89e42021e3d5f21be5f231c7819a5486b690b30c09fa5bb79c0"
+      "hash": "82532bba0f385dc01503b24082ef2d9eeac8481c4cf5b3f57f0bc619d21985b2"
     },
     "runRiskEngine": {
       "hasChanged": false,

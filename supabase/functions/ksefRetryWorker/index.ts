@@ -143,6 +143,7 @@ Deno.serve(async (req: Request) => {
     if (result.ksefNumber) updateFields.ksef_number = result.ksefNumber;
     if (result.submissionId) updateFields.ksef_submission_id = result.submissionId;
     if (result.status === "submitted" || result.status === "accepted") updateFields.ksef_submitted_at = nowIso;
+    if (result.status === "accepted") updateFields.ksef_accepted_at = nowIso;
 
     await supabase.from("platform_invoices").update(updateFields).eq("id", job.invoice_id);
 

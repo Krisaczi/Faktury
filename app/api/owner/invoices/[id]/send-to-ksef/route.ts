@@ -262,6 +262,9 @@ export async function POST(
   if (result.status === 'submitted' || result.status === 'accepted') {
     updateFields.ksef_submitted_at = nowIso;
   }
+  if (result.status === 'accepted') {
+    updateFields.ksef_accepted_at = nowIso;
+  }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   await (supabase as any)
