@@ -58,6 +58,21 @@ export function useJobStatus(jobId: string | null) {
   );
 }
 
+// Supabase Storage rejects object keys with spaces and special characters
+// (e.g. the en dash in "Faktura FV 055_10_2026 – KrisAczi.pdf") with a 400.
+function safeFileName(name: string): string {
+  const dotIndex = name.lastIndexOf('.');
+  const ext = dotIndex >= 0 ? name.slice(dotIndex + 1).toLowerCase() : '';
+  const base = dotIndex >= 0 ? name.slice(0, dotIndex) : name;
+  const sanitized = base
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9_-]+/g, '-')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return ext ? `${sanitized || 'plik'}.${ext}` : sanitized || 'plik';
+}
+
 // ─── Upload session hook ──────────────────────────────────────────────────────
 async function createUploadSession(fileCount: number, source = 'manual') {
   const res = await fetch('/api/upload-session', {
@@ -139,7 +154,7 @@ export function useUpload() {
         );
 
         try {
-          const filePath = `${storagePath}/${uf.file.name}`;
+          const filePath = `${storagePath}/${safeFileName(uf.file.name)}`;
 
           // Use XMLHttpRequest for progress tracking
           const { data: { session } } = await supabase.auth.getSession();

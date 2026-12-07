@@ -19,6 +19,7 @@
 ## Visual design & UX direction
 
 - Stack: Next.js App Router (Server/Client Components), Tailwind, shadcn/ui, Lucide icons
+- Sidebar (fixed): collapse toggle button (icon) beside the logo in menu header; collapsed state = icons-only column with tooltips on hover; same button expands; state persisted so it survives page reload
 - Pattern: per-row icon buttons in list tables (e.g. KSeF status refresh in KSeF column) — buttons must live outside row-link wrappers to avoid nested interactive elements; spinner during check, toast confirmation on result
 - KSeF refresh button visibility rule (fixed): show for pending/processing invoices AND accepted invoices missing an acceptance date; same in detail panel's "Sprawdź status"
 - New-invoice form validation: inline field errors + red error-summary panel + toast on failure + auto-expand collapsed sections with invalid fields; invalid line items get red borders
@@ -35,9 +36,9 @@
 - White-list: MF API check with NIP + account number, result persisted; CEIDG: `lookup(nip)` hook persists status + check time; external service errors surfaced, never silent
 - Risk engine: DB stores raw enums; flags buyer NIP ≠ company NIP (critical) and seller NIP == own; NIPs normalized, skipped when missing; runs only on new uploads
 - KSeF acceptance date persisted by send path, webhook, retry worker, manual check; old invoices lack dates
-- KSeF status check scope (fixed): fetches invoice directly and uses the invoice's own company for the KSeF lookup/credentials (originally company-scoped lookup failed on admin list); access still enforced — company members limited to own invoices, owner can check any. Reuses `checkKsefStatus` server action. Limitation: KSeF endpoint doesn't expose historical acceptance timestamp — recovered date may reflect check time
-- PDF localization (fixed): parser-invoice PDF template translated to Polish incl. Polish month-name formatting; platform-issued VAT invoice template was already Polish
-- Draft deletion permissions (fixed): RLS DELETE policy on `issued_invoices` previously restricted deletion to the global owner account, silently failing for others ("Nie masz uprawnień do usunięcia tego szkicu."). Now any company member can delete invoices (drafts), scoped to their own company. Non-draft deletion still blocked by app layer; RLS helper-function predicate verified for regular members
+- KSeF status check scope (fixed): fetches invoice directly and uses the invoice's own company for the KSeF lookup/credentials; access still enforced — company members limited to own invoices, owner can check any. Reuses `checkKsefStatus` server action. Limitation: KSeF endpoint doesn't expose historical acceptance timestamp — recovered date may reflect check time
+- PDF localization (fixed): parser-invoice PDF template translated to Polish incl. Polish month-name formatting
+- Draft deletion permissions (fixed): RLS DELETE policy on `issued_invoices` now allows any company member to delete invoices (drafts) scoped to their own company (previously restricted to global owner, silently failing). Non-draft deletion still blocked by app layer; RLS helper-function predicate verified for regular members
 
 ## Open questions & assumptions
 

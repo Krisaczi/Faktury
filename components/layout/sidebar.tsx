@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Shield, LogOut, ChevronLeft, ChevronRight, Bell, ReceiptText, Users, LayoutGrid, UserCog, Mail, MailCheck, UserPlus, Receipt } from 'lucide-react';
+import { Shield, LogOut, PanelLeftClose, PanelLeftOpen, Bell, ReceiptText, Users, LayoutGrid, UserCog, Mail, MailCheck, UserPlus, Receipt } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
 import { useUserRole } from '@/hooks/use-user-role';
@@ -11,7 +11,7 @@ import { ROLE_LABELS, canAccessInvoicing, type AppRole } from '@/lib/permissions
 import { getVisibleNavItems } from '@/lib/menu-config';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Tooltip,
   TooltipContent,
@@ -30,6 +30,18 @@ export function Sidebar() {
   const { data: roleData } = useUserRole();
   const { state: switchState } = useRoleSwitch();
   const [collapsed, setCollapsed] = useState(false);
+
+  // Restore the collapsed state after mount (avoids a hydration mismatch)
+  useEffect(() => {
+    setCollapsed(window.localStorage.getItem('sidebar-collapsed') === '1');
+  }, []);
+
+  const toggleCollapsed = useCallback(() => {
+    setCollapsed((prev) => {
+      window.localStorage.setItem('sidebar-collapsed', prev ? '0' : '1');
+      return !prev;
+    });
+  }, []);
 
   // Use the assumed role when a role-switch session is active, otherwise use the canonical role
   const effectiveRole: AppRole | undefined = switchState.isActive && switchState.assumedRole
@@ -69,7 +81,29 @@ export function Sidebar() {
               BezpieczneFaktury
             </span>
           )}
+          {!collapsed && (
+            <button
+              onClick={toggleCollapsed}
+              aria-label="Zwiń menu do ikon"
+              title="Zwiń menu do ikon"
+              className="ml-auto w-7 h-7 flex items-center justify-center rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            >
+              <PanelLeftClose className="w-4 h-4" />
+            </button>
+          )}
         </div>
+        {collapsed && (
+          <div className="flex justify-center pt-2">
+            <button
+              onClick={toggleCollapsed}
+              aria-label="Rozwiń menu"
+              title="Rozwiń menu"
+              className="w-8 h-8 flex items-center justify-center rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            >
+              <PanelLeftOpen className="w-4 h-4" />
+            </button>
+          </div>
+        )}
 
         {/* Navigation */}
         <nav className="flex-1 py-4 px-2 space-y-1 overflow-y-auto">
@@ -521,16 +555,6 @@ export function Sidebar() {
             )}
           </Tooltip>
 
-          <button
-            onClick={() => setCollapsed(!collapsed)}
-            className="w-full flex items-center justify-center py-1.5 text-slate-600 hover:text-slate-400 transition-colors"
-          >
-            {collapsed ? (
-              <ChevronRight className="w-4 h-4" />
-            ) : (
-              <ChevronLeft className="w-4 h-4" />
-            )}
-          </button>
         </div>
       </aside>
     </TooltipProvider>
