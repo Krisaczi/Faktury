@@ -8,10 +8,11 @@
 - Vendor records carry CEIDG data (`ceidg_status`, `ceidg_checked_at`, NIP); bank accounts support Polish VAT White List (biała lista) verification via MF API with `verified_on_white_list` flag
 - Invoices have risk-flags (type + severity as detail cards/badges); automated risk engine runs on upload/parsing with Polish-labeled flags
 - KSeF integration: send flow, status checking, retry queue/worker, incoming webhooks; ksef-panel shows Numer referencyjny, Data wysłania, Data akceptacji
+- Two PDF invoice templates exist: parser-uploaded invoice preview and platform-issued VAT invoice; PDF documents are fully Polish (labels + localized month names); toolbar buttons localized too
 
 ## Brand personality & voice
 
-- UI copy in Polish; some verification labels remain English ("White List verified") — localization may be needed
+- UI copy in Polish; white-list verification labels remain English ("White List verified") — localization may be needed
 - Professional production-grade SaaS tone
 - Enum values translated to Polish in UI only; DB stores English canonical values (display-mapping pattern)
 
@@ -34,7 +35,8 @@
 - White-list: MF API check with NIP + account number, result persisted; CEIDG: `lookup(nip)` hook persists status + check time; external service errors surfaced, never silent
 - Risk engine: DB stores raw enums; flags buyer NIP ≠ company NIP (critical) and seller NIP == own; NIPs normalized, skipped when missing; runs only on new uploads
 - KSeF acceptance date persisted by send path, webhook, retry worker, manual check; old invoices lack dates
-- KSeF status check scope (fixed): originally company-scoped lookup caused "Faktura nie istnieje lub brak dostępu" on admin list (invoices span all companies). Now fetches invoice directly and uses the invoice's own company for the KSeF lookup/credentials; access still enforced — company members limited to own invoices, owner account can check any. Applies to list button and detail "Sprawdź status"; reuses `checkKsefStatus` server action. Limitation: KSeF endpoint doesn't expose historical acceptance timestamp — recovered date may reflect check time. Requires deploy to go live
+- KSeF status check scope (fixed): originally company-scoped lookup caused "Faktura nie istnieje lub brak dostępu" on admin list (invoices span all companies). Now fetches invoice directly and uses the invoice's own company for the KSeF lookup/credentials; access still enforced — company members limited to own invoices, owner account can check any. Reuses `checkKsefStatus` server action. Limitation: KSeF endpoint doesn't expose historical acceptance timestamp — recovered date may reflect check time. Requires deploy to go live
+- PDF localization (fixed): parser-invoice PDF template translated to Polish (headers, seller/buyer, item table, amounts, payment details, charges, toolbar, footer); Polish month-name formatting added (e.g. "07 grudnia 2026"); platform-issued VAT invoice template was already Polish
 
 ## Open questions & assumptions
 

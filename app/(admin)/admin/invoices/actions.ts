@@ -441,19 +441,24 @@ export async function updateInvoice(
     if (updateErr) return { ok: false, error: updateErr.message };
     if (!updated) return { ok: false, error: 'Faktura została właśnie wysłana lub zmieniona. Odśwież stronę.' };
 
-    // Replace all items atomically: delete old, insert new
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await (supabase as any)
-      .from('issued_invoice_items')
-      .delete()
-      .eq('invoice_id', id);
-
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { error: itemsErr } = await (supabase as any)
-      .from('issued_invoice_items')
-      .insert(items.map((it) => ({ ...it, invoice_id: id })));
-
-    if (itemsErr) return { ok: false, error: itemsErr.message };
+      .rpc('replace_invoice_items', {
+        p_invoice_id: id,
+        p_items: items.map((it, i) => ({
+          position:     it.position ?? i + 1,
+          name:         it.name,
+          unit:         it.unit ?? 'szt.',
+          quantity:     it.quantity,
+          unit_price_net: it.unit_price_net,
+          vat_rate:     it.vat_rate,
+          net_amount:   it.net_amount,
+          vat_amount:   it.vat_amount,
+          gross_amount: it.gross_amount,
+          discount_pct: it.discount_pct ?? null,
+        })),
+      });
+    if (itemsErr) return { ok: false, error: 'Nie udało się zapisać pozycji faktury. Spróbuj ponownie.' };
 
     // Audit: address snapshot created/refreshed on update
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

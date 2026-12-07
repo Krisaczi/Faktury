@@ -165,7 +165,7 @@ export default function SignupPage() {
             <Input
               id="email"
               type="email"
-              placeholder="ty@wwojafirma.com"
+              placeholder="ty@twojafirma.com"
               autoComplete="email"
               {...register('email')}
               className={errors.email ? 'border-red-400 focus-visible:ring-red-400' : ''}

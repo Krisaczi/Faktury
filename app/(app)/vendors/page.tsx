@@ -207,7 +207,7 @@ export default function VendorsPage() {
               Dodaj dostawcę
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-md">
+          <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Dodaj dostawcę</DialogTitle>
               <DialogDescription>

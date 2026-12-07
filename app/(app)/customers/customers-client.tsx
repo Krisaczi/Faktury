@@ -657,7 +657,7 @@ function CustomerFormModal({ open, onOpenChange, onSuccess, mode, customer }: Fo
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[480px]">
+      <DialogContent className="sm:max-w-[520px] w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <User className="w-4 h-4 text-blue-600" />

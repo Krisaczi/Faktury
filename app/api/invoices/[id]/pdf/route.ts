@@ -3,12 +3,13 @@ import { getSupabaseServerClient } from '@/lib/supabase/server';
 import { parseXmlInvoices } from '@/lib/parsers/xml-invoice-parser';
 import type { ParsedParty, ParsedLineItem, ParsedCharge } from '@/lib/parsers/xml-invoice-parser';
 import { format, parseISO } from 'date-fns';
+import { pl } from 'date-fns/locale';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function fmt(d: string | null | undefined): string {
   if (!d) return '—';
-  try { return format(parseISO(d), 'dd MMM yyyy'); } catch { return d; }
+  try { return format(parseISO(d), 'dd MMMM yyyy', { locale: pl }); } catch { return d; }
 }
 
 function fmtAmount(n: number | null | undefined, currency = 'PLN'): string {
@@ -102,11 +103,11 @@ function buildHtml(
   const amountDue = (invoice.amount_due as number | null);
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="pl">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>Invoice ${esc(invoice.invoice_number as string)} – ${esc(seller.name ?? '')}</title>
+  <title>Faktura ${esc(invoice.invoice_number as string)} – ${esc(seller.name ?? '')}</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -414,20 +415,20 @@ function buildHtml(
   <div class="print-bar">
     <span class="bar-title">Faktura # ${esc(invoice.invoice_number as string ?? '')} &nbsp;·&nbsp; ${esc(seller.name ?? '')}</span>
     <div style="display:flex;gap:8px">
-      <button class="btn-print" onclick="window.open(window.location.pathname + '?print=1', '_blank')">Save as PDF / Print</button>
-      <button class="btn-close" onclick="parent.postMessage({ action: 'close-pdf-preview' }, '*')">Close</button>
+      <button class="btn-print" onclick="window.open(window.location.pathname + '?print=1', '_blank')">Zapisz jako PDF / Drukuj</button>
+      <button class="btn-close" onclick="parent.postMessage({ action: 'close-pdf-preview' }, '*')">Zamknij</button>
     </div>
   </div>
 
   <!-- Document header -->
   <div class="doc-header">
-    <h1>Invoice</h1>
+    <h1>Faktura</h1>
     <div class="inv-meta">
-      <strong>${esc(invoice.invoice_number as string ?? 'No number')}</strong>
+      <strong>${esc(invoice.invoice_number as string ?? 'Brak numeru')}</strong>
       ${invoice.issue_date || invoice.invoice_date
-        ? `Issued: ${fmt((invoice.issue_date ?? invoice.invoice_date) as string)}`
+        ? `Wystawiono: ${fmt((invoice.issue_date ?? invoice.invoice_date) as string)}`
         : ''}
-      ${invoice.due_date ? `<br/>Due: ${fmt(invoice.due_date as string)}` : ''}
+      ${invoice.due_date ? `<br/>Termin płatności: ${fmt(invoice.due_date as string)}` : ''}
       ${invoice.ksef_reference_number ? `<br/>KSeF: <span style="font-family:monospace;font-size:11px">${esc(invoice.ksef_reference_number as string)}</span>` : ''}
     </div>
   </div>
@@ -435,11 +436,11 @@ function buildHtml(
   <!-- Parties -->
   <div class="parties">
     <div class="party-box">
-      <h3>Seller</h3>
+      <h3>Sprzedawca</h3>
       ${partyLines(seller)}
     </div>
     <div class="party-box">
-      <h3>Buyer</h3>
+      <h3>Nabywca</h3>
       ${partyLines(buyer, invoice.buyer_nip as string | null)}
     </div>
   </div>
@@ -447,32 +448,32 @@ function buildHtml(
   <!-- Dates -->
   <div class="dates-grid">
     <div class="date-cell">
-      <div class="dc-label">Issue Date</div>
+      <div class="dc-label">Data wystawienia</div>
       <div class="dc-value">${fmt((invoice.issue_date ?? invoice.invoice_date) as string)}</div>
     </div>
     <div class="date-cell">
-      <div class="dc-label">Invoice Date</div>
+      <div class="dc-label">Data sprzedaży</div>
       <div class="dc-value">${fmt((invoice.invoice_date ?? invoice.issue_date) as string)}</div>
     </div>
     <div class="date-cell">
-      <div class="dc-label">Due Date</div>
+      <div class="dc-label">Termin płatności</div>
       <div class="dc-value">${fmt(invoice.due_date as string)}</div>
     </div>
   </div>
 
   <!-- Line items / Service descriptions -->
   ${hasLineItems ? `
-  <p class="section-title">Service Descriptions</p>
+  <p class="section-title">Opis usług</p>
   <div class="items-wrap">
     <table class="items">
       <thead>
         <tr>
-          <th>Description</th>
-          <th class="num">Qty</th>
-          <th class="num">Unit Price</th>
-          <th class="num">Net</th>
+          <th>Opis</th>
+          <th class="num">Ilość</th>
+          <th class="num">Cena jedn.</th>
+          <th class="num">Netto</th>
           <th class="num">VAT</th>
-          <th class="num">Gross</th>
+          <th class="num">Brutto</th>
         </tr>
       </thead>
       <tbody>
@@ -505,19 +506,19 @@ function buildHtml(
   </div>` : ''}
 
   <!-- Amounts -->
-  <p class="section-title">Amounts</p>
+  <p class="section-title">Kwoty</p>
   <div class="totals-box">
     ${netAmount != null
-      ? `<div class="totals-row"><span class="tl">Net Amount</span><span class="tv">${esc(fmtAmount(netAmount, cur))}</span></div>`
+      ? `<div class="totals-row"><span class="tl">Kwota netto</span><span class="tv">${esc(fmtAmount(netAmount, cur))}</span></div>`
       : ''}
     ${taxAmount != null
-      ? `<div class="totals-row"><span class="tl">VAT / Tax</span><span class="tv">${esc(fmtAmount(taxAmount, cur))}</span></div>`
+      ? `<div class="totals-row"><span class="tl">VAT (podatek)</span><span class="tv">${esc(fmtAmount(taxAmount, cur))}</span></div>`
       : ''}
     ${grossAmount != null
-      ? `<div class="totals-row gross"><span class="tl">Total (Gross)</span><span class="tv">${esc(fmtAmount(grossAmount, cur))}</span></div>`
+      ? `<div class="totals-row gross"><span class="tl">Razem (brutto)</span><span class="tv">${esc(fmtAmount(grossAmount, cur))}</span></div>`
       : ''}
     <div class="totals-row" style="background:#fafafa">
-      <span class="tl" style="font-size:10px;text-transform:uppercase;letter-spacing:.06em">Currency</span>
+      <span class="tl" style="font-size:10px;text-transform:uppercase;letter-spacing:.06em">Waluta</span>
       <span class="tv" style="font-size:11px">${esc(cur)}</span>
     </div>
   </div>
@@ -529,8 +530,8 @@ function buildHtml(
     <table class="items">
       <thead>
         <tr>
-          <th style="text-align:right;width:120px">Amount</th>
-          <th>Reason</th>
+          <th style="text-align:right;width:120px">Kwota</th>
+          <th>Powód</th>
         </tr>
       </thead>
       <tbody>
@@ -555,42 +556,42 @@ function buildHtml(
 
   <!-- Payment -->
   ${(seller.iban || invoice.bank_account || invoice.bank_account_number || invoice.bank_name || invoice.due_date) ? `
-  <p class="section-title">Payment Details</p>
+  <p class="section-title">Dane do płatności</p>
   <div class="payment-box">
     ${invoice.bank_name
       ? `<div class="payment-row"><span class="pl">Bank</span><span class="pv">${esc(invoice.bank_name as string)}</span></div>`
       : ''}
     ${(invoice.bank_account_number || seller.iban || invoice.bank_account)
-      ? `<div class="payment-row"><span class="pl">Account Number</span><span class="pv">${esc(formatBankAccount((invoice.bank_account_number ?? seller.iban ?? invoice.bank_account) as string))}</span></div>`
+      ? `<div class="payment-row"><span class="pl">Numer konta</span><span class="pv">${esc(formatBankAccount((invoice.bank_account_number ?? seller.iban ?? invoice.bank_account) as string))}</span></div>`
       : ''}
     ${invoice.due_date
-      ? `<div class="payment-row"><span class="pl">Due Date</span><span class="pv">${fmt(invoice.due_date as string)}</span></div>`
+      ? `<div class="payment-row"><span class="pl">Termin płatności</span><span class="pv">${fmt(invoice.due_date as string)}</span></div>`
       : ''}
   </div>` : ''}
 
   <!-- Tax IDs -->
-  <p class="section-title">Tax Identification</p>
+  <p class="section-title">Identyfikacja podatkowa</p>
   <table class="detail"><tbody>
-    ${seller.nip  ? `<tr><td class="dl">Seller NIP</td><td class="dv-mono">${esc(seller.nip)}</td></tr>` : ''}
+    ${seller.nip  ? `<tr><td class="dl">NIP sprzedawcy</td><td class="dv-mono">${esc(seller.nip)}</td></tr>` : ''}
     ${(buyer?.nip ?? invoice.buyer_nip)
-      ? `<tr><td class="dl">Buyer NIP</td><td class="dv-mono">${esc((buyer?.nip ?? invoice.buyer_nip) as string)}</td></tr>`
+      ? `<tr><td class="dl">NIP nabywcy</td><td class="dv-mono">${esc((buyer?.nip ?? invoice.buyer_nip) as string)}</td></tr>`
       : ''}
-    <tr><td class="dl">Currency</td><td>${esc(cur)}</td></tr>
+    <tr><td class="dl">Waluta</td><td>${esc(cur)}</td></tr>
   </tbody></table>
 
   <!-- Metadata -->
-  <p class="section-title">Processing Metadata</p>
+  <p class="section-title">Metadane przetwarzania</p>
   <table class="detail"><tbody>
-    <tr><td class="dl">Invoice ID</td><td class="dv-mono" style="font-size:11px">${esc(invoice.id as string)}</td></tr>
+    <tr><td class="dl">ID faktury</td><td class="dv-mono" style="font-size:11px">${esc(invoice.id as string)}</td></tr>
     ${invoice.upload_session_id
-      ? `<tr><td class="dl">Session ID</td><td class="dv-mono" style="font-size:11px">${esc(invoice.upload_session_id as string)}</td></tr>`
+      ? `<tr><td class="dl">ID sesji</td><td class="dv-mono" style="font-size:11px">${esc(invoice.upload_session_id as string)}</td></tr>`
       : ''}
-    <tr><td class="dl">Recorded</td><td>${fmt(invoice.created_at as string)}</td></tr>
+    <tr><td class="dl">Zarejestrowano</td><td>${fmt(invoice.created_at as string)}</td></tr>
   </tbody></table>
 
   <!-- Footer -->
   <div class="doc-footer">
-    <span>Generated by InvoiceIQ &nbsp;·&nbsp; ${new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+    <span>Wygenerowano przez InvoiceIQ &nbsp;·&nbsp; ${new Date().toLocaleDateString('pl-PL', { day: '2-digit', month: 'long', year: 'numeric' })}</span>
     <span>${esc(invoice.invoice_number as string ?? '')}</span>
   </div>
 
