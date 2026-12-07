@@ -441,7 +441,6 @@ export function DashboardClient({ firstName, companyName, currency }: Props) {
             {[
               { label: 'Wczytaj faktury',   href: '/upload',      icon: Upload },
               { label: 'Raport ryzyka', href: '/risk-report', icon: FileBarChart2 },
-              { label: 'Dostawcy',   href: '/vendors',     icon: Building2 },
               { label: 'Wystaw fakturę', href: '/admin/invoices/new',    icon: FileText },
               { label: 'Dodaj dostawcę', href: '/vendors?add=1',     icon: Building2 },
               { label: 'Dodaj klienta',  href: '/customers?add=1',   icon: UserPlus },

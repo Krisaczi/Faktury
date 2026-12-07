@@ -214,6 +214,7 @@ export function useUpload() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               fileUrl: urlData.signedUrl,
+              storagePath: filePath,
               uploadSessionId,
               companyId,
               fileType: uf.file.name.split('.').pop()?.toLowerCase() ?? '',
