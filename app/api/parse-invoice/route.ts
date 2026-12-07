@@ -283,7 +283,9 @@ async function parseAndIngest({
       throw new Error('File exceeds 50MB limit');
     }
 
-    const fileContent = await response.text();
+    // Read the body ONCE — a fetch response body cannot be consumed twice
+    const fileBuffer = await response.arrayBuffer();
+    const fileContent = new TextDecoder().decode(fileBuffer);
     const normalizedType = fileType.toLowerCase();
 
     if (normalizedType === 'xml' || fileUrl.toLowerCase().endsWith('.xml')) {
@@ -354,8 +356,7 @@ async function parseAndIngest({
       const parseErrors: { message: string; context?: string }[] = [];
 
       if (normalizedType === 'pdf') {
-        const buffer = new Uint8Array(await response.arrayBuffer());
-        const pdf = await extractPdfText(buffer);
+        const pdf = await extractPdfText(new Uint8Array(fileBuffer));
         const inv = parsePdfInvoiceFields(pdf.fullText);
         if (inv) {
           parsedInvoices = [inv];
