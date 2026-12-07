@@ -72,38 +72,26 @@ export function Sidebar() {
         )}
       >
         {/* Logo */}
-        <div className={cn('flex items-center h-16 px-4 border-b border-slate-800', collapsed ? 'justify-center' : 'gap-3')}>
-          <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-600/20">
-            <Shield className="w-4 h-4 text-white" />
+        <div className="flex flex-col items-center gap-1 py-3 border-b border-slate-800">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-600/20">
+              <Shield className="w-4 h-4 text-white" />
+            </div>
+            {!collapsed && (
+              <span className="text-white font-bold text-lg tracking-tight">
+                BezpieczneFaktury
+              </span>
+            )}
           </div>
-          {!collapsed && (
-            <span className="text-white font-bold text-lg tracking-tight">
-              BezpieczneFaktury
-            </span>
-          )}
-          {!collapsed && (
-            <button
-              onClick={toggleCollapsed}
-              aria-label="Zwiń menu do ikon"
-              title="Zwiń menu do ikon"
-              className="ml-auto w-7 h-7 flex items-center justify-center rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-            >
-              <PanelLeftClose className="w-4 h-4" />
-            </button>
-          )}
+          <button
+            onClick={toggleCollapsed}
+            aria-label={collapsed ? "Rozwiń menu" : "Zwiń menu do ikon"}
+            title={collapsed ? "Rozwiń menu" : "Zwiń menu do ikon"}
+            className="w-7 h-7 flex items-center justify-center rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+          >
+            {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+          </button>
         </div>
-        {collapsed && (
-          <div className="flex justify-center pt-2">
-            <button
-              onClick={toggleCollapsed}
-              aria-label="Rozwiń menu"
-              title="Rozwiń menu"
-              className="w-8 h-8 flex items-center justify-center rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-            >
-              <PanelLeftOpen className="w-4 h-4" />
-            </button>
-          </div>
-        )}
 
         {/* Navigation */}
         <nav className="flex-1 py-4 px-2 space-y-1 overflow-y-auto">
