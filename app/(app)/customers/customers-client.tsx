@@ -92,6 +92,13 @@ export function CustomersClient() {
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchRef   = useRef('');
 
+  // Open the add modal when arriving from a dashboard shortcut (/customers?add=1)
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('add') === '1') {
+      setShowAddModal(true);
+    }
+  }, []);
+
   const fetchCustomers = useCallback(async (query: string, p: number, size: number, s: SortKey) => {
     setIsLoading(true);
     try {

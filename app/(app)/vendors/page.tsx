@@ -118,6 +118,13 @@ export default function VendorsPage() {
     resetCeidg();
   }, [dialogOpen, resetCeidg]);
 
+  // Open the add dialog when arriving from a dashboard shortcut (/vendors?add=1)
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('add') === '1') {
+      setDialogOpen(true);
+    }
+  }, []);
+
   useEffect(() => {
     if (lookupState.phase !== 'found') return;
     const { company } = lookupState;
