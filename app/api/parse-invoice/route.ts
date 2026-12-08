@@ -24,7 +24,15 @@ interface ParsedInvoiceFields {
 
 function parseAmountValue(raw: string | undefined): number | undefined {
   if (!raw) return undefined;
-  const n = parseFloat(raw.replace(/\s/g, '').replace(',', '.').replace(/[^\d.-]/g, ''));
+  let t = raw.replace(/\s/g, '');
+  // Decide the decimal separator by which mark comes last: "1.234,56" (EU)
+  // vs "1,234.56" (US).
+  if (t.lastIndexOf(',') > t.lastIndexOf('.')) {
+    t = t.replace(/\./g, '').replace(',', '.');
+  } else {
+    t = t.replace(/,/g, '');
+  }
+  const n = parseFloat(t.replace(/[^\d.-]/g, ''));
   return Number.isNaN(n) ? undefined : n;
 }
 
@@ -32,8 +40,12 @@ function parseDateValue(raw: string | undefined): string | undefined {
   if (!raw) return undefined;
   const t = raw.trim();
   if (/^\d{4}-\d{2}-\d{2}/.test(t)) return t.slice(0, 10);
-  const dm = t.match(/^(\d{2})\.(\d{2})\.(\d{4})/);
-  if (dm) return `${dm[3]}-${dm[2]}-${dm[1]}`;
+  const eu = t.match(/^(\d{1,2})[.\-\/](\d{1,2})[.\-\/](\d{4})/);
+  if (eu) {
+    const day = eu[1].padStart(2, '0');
+    const month = eu[2].padStart(2, '0');
+    return `${eu[3]}-${month}-${day}`;
+  }
   return undefined;
 }
 
@@ -47,39 +59,51 @@ function parsePdfInvoiceFields(text: string): ParsedInvoiceFields | null {
     return undefined;
   };
 
+  const NIP_PATTERN = /NIP(?:\s*(?:sprzedawcy|sprzedawcy\/wydawcy|nabywcy|vat))?\s*[:=]?\s*(?:PL)?\s*(\d{3}-\d{2}-\d{2}-\d{3}|\d{3}-\d{3}-\d{2}-\d{2}|\d{3}-\d{3}-\d{3}|\d{10})/gi;
+  const nips: string[] = [];
+  let nipMatch: RegExpExecArray | null;
+  while ((nipMatch = NIP_PATTERN.exec(text)) !== null && nips.length < 4) {
+    const normalized = nipMatch[1].replace(/\D/g, '');
+    if (!nips.includes(normalized)) nips.push(normalized);
+  }
+
   const inv: ParsedInvoiceFields = {
     invoiceNumber: findPattern([
-      /invoice\s*(?:no|number|#)[:\s]+([A-Z0-9\/\-]+)/i,
-      /faktura\s*(?:nr|numer)[:\s]+([A-Z0-9\/\-]+)/i,
-      /nr\s+faktury[:\s]+([A-Z0-9\/\-]+)/i,
+      /(?:nr|numer)\s*(?:i\s*wystawcy\s*)?faktury(?:\s*vat)?\s*[:#]?\s*([A-Za-z0-9][A-Za-z0-9\/\-\._]{1,30})/i,
+      /faktura\s*(?:vat|kot\w*)?\s*(?:nr|numer)\s*[:#]?\s*([A-Za-z0-9][A-Za-z0-9\/\-\._]{1,30})/i,
+      /faktura\s*(?:nr|numer)?\s*[:#]?\s*(?=[A-Z0-9\/\-]\d)([A-Z0-9][A-Z0-9\/\-\._]{1,30})/i,
+      /invoice\s*(?:no|number|#)\s*[:#]?\s*([A-Za-z0-9][A-Za-z0-9\/\-\._]{1,30})/i,
+      /\b(FV\s*\/\s*[A-Z0-9\/-]{3,30})/i,
     ]),
     vendorName: findPattern([
-      /(?:vendor|seller|sold by|sprzedawca|wystawca)[:\s]+([^\n]+)/i,
-      /^([A-Z][a-zA-Z\s&.,]+(?:Sp\.\s*z\s*o\.o|S\.A\.|Ltd|GmbH|Inc)\.?)/m,
+      /(?:sprzedawca|wystawca|sprzedaj\w*cy)\s*[:\n]\s*([^\n]{2,120})/i,
+      /(?:vendor|seller|sold by)\s*[:\n]\s*([^\n]{2,120})/i,
+      /^([A-Z][a-zA-Z\s&.,'"]+(?:Sp\.?\s*z\s*o\.o|S\.A\.|Ltd|GmbH|Inc)\.?)/m,
     ]),
-    vendorNip: findPattern([
-      /NIP[:\s]+(\d{10}|\d{3}-\d{3}-\d{2}-\d{2}|\d{3}-\d{2}-\d{2}-\d{3})/i,
-    ]),
+    vendorNip: nips[0],
+    sellerNip: nips[0],
+    buyerNip: nips[1],
     invoiceDate: parseDateValue(findPattern([
-      /(?:invoice date|issue date|data wystawienia|date)[:\s]+(\d{1,2}[.\-\/]\d{1,2}[.\-\/]\d{4}|\d{4}-\d{2}-\d{2})/i,
+      /(?:data\s*wystawienia|data\s*faktury|data\s*sprzeda[żz]y|issue\s*date|invoice\s*date)\s*[:=]?\s*(\d{1,2}[.\-\/]\d{1,2}[.\-\/]\d{4}|\d{4}-\d{2}-\d{2})/i,
     ])),
     dueDate: parseDateValue(findPattern([
-      /(?:due date|payment date|termin p[łl]atno[śs]ci)[:\s]+(\d{1,2}[.\-\/]\d{1,2}[.\-\/]\d{4}|\d{4}-\d{2}-\d{2})/i,
+      /(?:termin\s*p[łl]atno[śs]ci|data\s*p[łl]atno[śs]ci|termin\s*zap[łl]aty|due\s*date|payment\s*date)\s*[:=]?\s*(\d{1,2}[.\-\/]\d{1,2}[.\-\/]\d{4}|\d{4}-\d{2}-\d{2})/i,
     ])),
     totalAmount: parseAmountValue(findPattern([
-      /(?:total|amount due|do zap[łl]aty|razem)[:\s]+([0-9\s,.]+)/i,
+      /(?:razem\s*do\s*zap[łl]aty|do\s*zap[łl]aty|kwota\s*brutto|og[óo][łl]em|razem|total\s*(?:due|amount|gross)?|amount\s*due|grand\s*total)\s*[:=]?\s*([0-9][0-9\s.,]*)/i,
     ])),
     taxAmount: parseAmountValue(findPattern([
-      /(?:vat|tax amount|kwota vat)[:\s]+([0-9\s,.]+)/i,
+      /(?:kwota\s*vat|vat\s*(?:kwota)?\s*[:=]|podatek\s*vat)\s*[:=]?\s*([0-9][0-9\s.,]*)/i,
     ])),
-    currency: findPattern([/\b(PLN|EUR|USD|GBP|CHF|CZK)\b/]),
-    sellerNip: findPattern([
-      /NIP[:\s]+(\d{10}|\d{3}-\d{3}-\d{2}-\d{2})/i,
-    ]),
+    currency: findPattern([/\b(PLN|EUR|USD|GBP|CHF|CZK)\b/]) ?? (/(?:^|\W)z[łl]\.?(?:\W|$)/.test(text) ? 'PLN' : undefined),
     bankAccount: findPattern([
-      /(?:bank account|IBAN|nr rachunku)[:\s]+([\dA-Z\s]{15,34})/i,
-      /([A-Z]{2}\d{2}[\dA-Z]{11,29})/,
-    ]),
+      /(?:nr|rach\.?|numer)\s*rachunku(?:\s*bankowego)?\s*[:=]?\s*([A-Z]{2}\d{2}[\d\s\-]{11,33})/i,
+      /(?:nr|numer)\s*konta\s*[:=]?\s*([A-Z]{2}\d{2}[\d\s\-]{11,33})/i,
+      /\bIBAN\s*[:=]?\s*([A-Z]{2}\d{2}[\d\s\-]{11,33})/i,
+      /\b([A-Z]{2}\d{2}(?:\s?\d{2,4}){5,8})\b/,
+      /\b(\d{2}(?:\s?\d{4}){5,7})\b/,
+    ])?.replace(/[\s-]/g, ''),
+    bankName: findPattern([/(?:bank\w*| Bank)\s*[:=]?\s*([^\n]{2,60})/i]),
   };
 
   if (!inv.invoiceNumber && !inv.invoiceDate && !inv.totalAmount) return null;
@@ -363,7 +387,10 @@ async function parseAndIngest({
         } else if (!pdf.fullText.trim()) {
           parseErrors.push({ message: 'W pliku PDF nie znaleziono tekstu, który można wyodrębnić (może to być skan lub dokument składający się wyłącznie z obrazów)' });
         } else {
-          parseErrors.push({ message: 'Nie udało się wyodrębnić pól faktury z pliku PDF', context: 'pdf' });
+          // Include a snippet of the extracted text so failures can be diagnosed
+          // from the stored parse job without reproducing the file locally.
+          const snippet = pdf.fullText.replace(/\s+/g, ' ').slice(0, 400);
+          parseErrors.push({ message: 'Nie udało się wyodrębnić pól faktury z pliku PDF', context: `pdf: ${snippet}` });
         }
       } else if (normalizedType === 'csv') {
         const csv = parseCsvInvoices(fileContent);
@@ -463,16 +490,18 @@ async function parseAndIngest({
     }).eq('id', jobId);
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unknown error';
-    await supabase.from('parse_jobs').update({
-      status: 'failed',
-      progress: 0,
-      result: { error: message } as unknown as never,
-    }).eq('id', jobId);
+    errorCount++;
+    errors.push({ message, context: 'parseAndIngest' });
 
     await supabase.from('upload_sessions').update({
       status: 'failed',
-      error_count: 1,
-      error_detail: [{ message }] as unknown as never,
+      error_count: errorCount,
+      error_detail: errors as unknown as never,
     }).eq('id', uploadSessionId);
+
+    await supabase.from('parse_jobs').update({
+      status: 'failed',
+      result: { errorCount, errors } as unknown as never,
+    }).eq('id', jobId);
   }
 }
