@@ -41,7 +41,7 @@ const today       = toInputDate(new Date());
 const thirtyAgo   = toInputDate(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000));
 
 const ACCEPTED        = '.csv,.pdf,.zip,.xml';
-const ACCEPTED_LABELS = ['CSV', 'PDF', 'ZIP', 'XML'];
+const ACCEPTED_LABELS = ['PDF', 'XML'];
 const MAX_MB          = 50;
 
 function fileIcon(name: string) {

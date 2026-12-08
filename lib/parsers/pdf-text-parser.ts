@@ -51,9 +51,31 @@ type PdfjsModule = {
 
 let pdfjsModulePromise: Promise<PdfjsModule> | null = null;
 
+// pdfjs-dist v4 requires Promise.withResolvers, which older browsers/runtimes lack
+type PromiseWithResolvers = <T>() => {
+  promise: Promise<T>;
+  resolve: (value: T) => void;
+  reject: (reason?: unknown) => void;
+};
+function ensurePromiseWithResolvers(): void {
+  if (typeof (Promise as unknown as { withResolvers?: unknown }).withResolvers !== 'function') {
+    (Promise as unknown as { withResolvers: PromiseWithResolvers }).withResolvers =
+      function withResolvers<T>() {
+        let resolve!: (value: T) => void;
+        let reject!: (reason?: unknown) => void;
+        const promise = new Promise<T>((res, rej) => {
+          resolve = res;
+          reject = rej;
+        });
+        return { promise, resolve, reject };
+      };
+  }
+}
+
 async function getPdfjs(): Promise<PdfjsModule> {
   if (!pdfjsModulePromise) {
     pdfjsModulePromise = (async () => {
+      ensurePromiseWithResolvers();
       const mod = (await import('pdfjs-dist')) as unknown as PdfjsModule;
       return mod;
     })();
