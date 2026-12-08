@@ -52,22 +52,36 @@ type PdfjsModule = {
 
 let pdfjsModulePromise: Promise<PdfjsModule> | null = null;
 
+function asPdfjsModule(candidate: unknown): PdfjsModule | null {
+  if (!candidate || typeof candidate !== 'object') return null;
+  const mod = candidate as PdfjsModule;
+  return typeof mod.getDocument === 'function' ? mod : null;
+}
+
+async function loadPdfjsOnce(): Promise<PdfjsModule> {
+  const primary = await import('pdfjs-dist').catch(() => null);
+  const raw = primary as { default?: unknown } | null;
+  // Bundler interop can nest the API one or two "default" levels deep.
+  const candidates = [primary, raw?.default, (raw?.default as { default?: unknown } | undefined)?.default];
+  for (const candidate of candidates) {
+    const mod = asPdfjsModule(candidate);
+    if (mod) return mod;
+  }
+  // Last resort: the legacy build, which some bundlers resolve differently.
+  if (primary === null) {
+    const legacy = (await import('pdfjs-dist/legacy/build/pdf.mjs')) as unknown as { default?: unknown };
+    const viaLegacy = asPdfjsModule(legacy) ?? asPdfjsModule(legacy.default);
+    if (viaLegacy) return viaLegacy;
+  }
+  const shape = candidates
+    .map((c) => (c && typeof c === 'object' ? Object.keys(c).slice(0, 15).join(',') : typeof c))
+    .join(' | ');
+  throw new Error(`Nie udało się wczytać biblioteki PDF (kształt modułu: ${shape || 'pusty'})`);
+}
+
 async function getPdfjs(): Promise<PdfjsModule> {
   if (!pdfjsModulePromise) {
-    pdfjsModulePromise = (async () => {
-      const raw = (await import('pdfjs-dist')) as unknown as
-        | PdfjsModule
-        | { default?: PdfjsModule };
-      // Depending on the bundler/module interop, the API may sit at the top
-      // level or behind a "default" wrapper — handle both shapes.
-      const mod = typeof (raw as PdfjsModule).getDocument === 'function'
-        ? (raw as PdfjsModule)
-        : (raw as { default?: PdfjsModule }).default;
-      if (!mod || typeof mod.getDocument !== 'function') {
-        throw new Error('Biblioteka PDF nie została poprawnie wczytana');
-      }
-      return mod;
-    })();
+    pdfjsModulePromise = loadPdfjsOnce();
   }
   return pdfjsModulePromise;
 }
