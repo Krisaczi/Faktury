@@ -55,7 +55,17 @@ let pdfjsModulePromise: Promise<PdfjsModule> | null = null;
 async function getPdfjs(): Promise<PdfjsModule> {
   if (!pdfjsModulePromise) {
     pdfjsModulePromise = (async () => {
-      const mod = (await import('pdfjs-dist')) as unknown as PdfjsModule;
+      const raw = (await import('pdfjs-dist')) as unknown as
+        | PdfjsModule
+        | { default?: PdfjsModule };
+      // Depending on the bundler/module interop, the API may sit at the top
+      // level or behind a "default" wrapper — handle both shapes.
+      const mod = typeof (raw as PdfjsModule).getDocument === 'function'
+        ? (raw as PdfjsModule)
+        : (raw as { default?: PdfjsModule }).default;
+      if (!mod || typeof mod.getDocument !== 'function') {
+        throw new Error('Biblioteka PDF nie została poprawnie wczytana');
+      }
       return mod;
     })();
   }
