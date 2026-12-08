@@ -57,11 +57,11 @@ export function VendorBankAccountsEditor({ accounts, onAdd, onRemove }: VendorBa
     <div className="space-y-3 rounded-lg border border-slate-200 dark:border-slate-700 p-4">
       <div className="flex items-center gap-2">
         <Landmark className="w-4 h-4 text-slate-500" />
-        <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">Bank accounts</span>
+        <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">Konta bankowe</span>
       </div>
 
       {accounts.length === 0 ? (
-        <p className="text-sm text-slate-400">No bank accounts saved for this vendor yet.</p>
+        <p className="text-sm text-slate-400">Dla tego dostawcy nie zapisano jeszcze żadnych rachunków bankowych.</p>
       ) : (
         <ul className="space-y-2">
           {accounts.map((acc) => (
